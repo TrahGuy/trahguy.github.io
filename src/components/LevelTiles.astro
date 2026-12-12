@@ -1,0 +1,34 @@
+---
+import { Picture } from 'astro:assets';
+import { copy } from '../content/copy';
+import { levels } from '../content/levels';
+import { dotParts } from '../lib/format';
+import { image, widthsFor } from '../lib/images';
+---
+
+{/* One tile per level, each a link to its level page. The stills are lazy: the menu sits below the first screen. */}
+<ul class="tiles" id="levels">
+  {levels.map(l => {
+    const still = l.project.media[0];
+    const src = image(`cards/${l.project.slug}/${still.file}`);
+    return (
+      <li class="pop">
+        <a class="tile panel" href={l.path} data-cue="whoosh">
+          <span class="lvl">{l.n}</span>
+          <Picture
+            src={src}
+            formats={['avif', 'webp']}
+            widths={widthsFor(Math.min(src.width, 960))}
+            sizes="(min-width: 48rem) 22rem, 100vw"
+            alt={still.alt}
+            loading="lazy"
+          />
+          <h3>{l.tileTitle}</h3>
+          <p class="line">{dotParts(l.tileLine).map((part, i) => <>{i > 0 && ' '}<span>{part}</span></>)}</p>
+          <p class="status">{copy.cardLabels.status}</p>
+          <span class="btn enter">{copy.level.enter}</span>
+        </a>
+      </li>
+    );
+  })}
+</ul>

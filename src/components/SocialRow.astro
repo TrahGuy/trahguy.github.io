@@ -1,0 +1,40 @@
+---
+import type { Platform, Post } from '../content/social';
+import { formatDate, growthLine } from '../lib/format';
+
+interface Props {
+  platform: Platform;
+}
+
+const { platform } = Astro.props;
+const { name, channelName, channelUrl, about, growth, posts } = platform;
+// Each post names its own metric and dates: YouTube's views and engaged views count different things.
+const caption = (p: Post) => `${p.metric}: ${p.value}, ${formatDate(p.start)} to ${formatDate(p.end)}`;
+---
+
+<section class="platform" id={name.toLowerCase()}>
+  <div class="wrap">
+    <h2>{name}: <a href={channelUrl}>{channelName}</a></h2>
+    <p class="about">{about}</p>
+    {growth && (
+      <>
+        <p class="growth">{growthLine(growth)}</p>
+        <img class="shot" src={growth.shot.src} width={growth.shot.width} height={growth.shot.height}
+          alt={growth.shot.alt} loading="lazy" decoding="async" />
+      </>
+    )}
+    {posts.length > 0 && (
+      <ul class="posts">
+        {posts.map(p => (
+          <li>
+            <a href={p.url}>
+              <img src={p.thumb.src} width={p.thumb.width} height={p.thumb.height} alt={p.thumb.alt}
+                loading="lazy" decoding="async" />
+              <span>{caption(p)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>

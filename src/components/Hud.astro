@@ -1,0 +1,8 @@
+---
+import { copy } from '../content/copy';
+---
+
+{/* The HUD: three real stats on ink, each one true of the levels under it. */}
+<ul class="hud pop">
+  {copy.hud.map(s => <li><b>{s.value}</b>{' '}<span>{s.label}</span></li>)}
+</ul>

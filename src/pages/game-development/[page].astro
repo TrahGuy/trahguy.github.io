@@ -1,0 +1,32 @@
+---
+// One page per level. /game-development/ itself has no page: GitHub serves the 404 there.
+import Base from '../../layouts/Base.astro';
+import LevelEnd from '../../components/LevelEnd.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { copy } from '../../content/copy';
+import { levels, type Level } from '../../content/levels';
+
+export function getStaticPaths() {
+  return levels.map(level => ({ params: { page: level.page }, props: { level } }));
+}
+
+interface Props {
+  level: Level;
+}
+
+const { level } = Astro.props;
+const { n, page, tileTitle, description, project } = level;
+---
+
+<Base
+  title={`${tileTitle} · ${copy.name}`}
+  ogTitle={`Level ${n}: ${tileTitle}`}
+  description={description}
+  ogImage={`/og/${page}.jpg`}
+  ogImageAlt={project.media[0].alt}
+>
+  <div class="wrap level">
+    <ProjectCard project={project} level={n} />
+    <LevelEnd level={level} />
+  </div>
+</Base>

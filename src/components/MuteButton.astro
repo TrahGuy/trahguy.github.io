@@ -1,0 +1,21 @@
+---
+// The sound switch: an ink speaker on a cyan button. It stays hidden until the page's script shows it, and its slot
+// keeps its size, so showing it shifts nothing. Two drawings: the speaker with its waves while sound is on, and the
+// speaker crossed out while muted (aria-pressed="true"); the stylesheet shows one of them.
+---
+
+<span class="mute-slot">
+  <button type="button" class="mute btn system" data-mute aria-pressed="false" hidden>
+    <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M3 9.5h4.2L12.5 5v14l-5.3-4.5H3z" />
+      <path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4M18.2 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round" />
+    </svg>
+    <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M3 9.5h4.2L12.5 5v14l-5.3-4.5H3z" />
+      <path d="M15.8 9.3l5.4 5.4M21.2 9.3l-5.4 5.4" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" />
+    </svg>
+    <span class="visually-hidden">Mute</span>
+  </button>
+</span>

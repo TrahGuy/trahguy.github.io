@@ -1,0 +1,28 @@
+{
+  "name": "trahguy.github.io",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "vitest run tests/unit tests/components",
+    "test:release": "astro build && vitest run tests/release",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "lh": "node scripts/lighthouse.mjs",
+    "links": "node scripts/links.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "lighthouse": "^13.8.0",
+    "node-html-parser": "^9.0.18",
+    "sharp": "^0.35.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,17 @@
+---
+import { hoursLine } from '../lib/format';
+
+interface Props {
+  monthlyRate: string | null;
+  overlap: { start: string; end: string } | null;
+}
+
+const { monthlyRate, overlap } = Astro.props;
+---
+
+{/* On the player card */}
+<section id="rate-hours">
+  <h4>Rate and hours</h4>
+  {monthlyRate && <p>Full-time monthly rate: {monthlyRate}</p>}
+  {overlap && <p>{hoursLine(overlap.start, overlap.end)}</p>}
+</section>

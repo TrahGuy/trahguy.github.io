@@ -1,0 +1,29 @@
+---
+import MuteButton from './MuteButton.astro';
+import Reel from './Reel.astro';
+import { copy } from '../content/copy';
+
+const [taglineStart, taglineEnd] = copy.title.tagline;
+---
+
+{/* The home page's first screen, after mockup v2: Skip to menu and the mute button, the outlined logo, tagline and
+    START, the trailer, and Resume and Contact at the bottom. Skip to menu is the page's first link. The explicit
+    spaces keep the words apart once Astro compresses the HTML. */}
+<section id="title" class="title-screen backdrop">
+  <div class="top">
+    <a class="tag" href="#menu">{copy.title.skip}</a>
+    <MuteButton />
+  </div>
+  <div class="stage">
+    <div class="intro">
+      <h1 class="logo halo"><span>Michael</span>{' '}<span>Romero</span></h1>
+      <p class="tagline halo"><span>{taglineStart}</span>{' '}<span>{taglineEnd}</span></p>
+      <a class="btn go start halo" href="#menu" data-cue="jingle" data-start>{copy.title.start}</a>
+    </div>
+    <Reel />
+  </div>
+  <div class="bottom">
+    <a class="tag" href="/resume/Michael-Romero-Resume.pdf">{copy.title.resume}</a>
+    <a class="tag" href="#contact">{copy.title.contact}</a>
+  </div>
+</section>

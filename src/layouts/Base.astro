@@ -1,0 +1,86 @@
+---
+import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import ContactList from '../components/ContactList.astro';
+import MuteButton from '../components/MuteButton.astro';
+import { copy } from '../content/copy';
+import { platforms } from '../content/social';
+import { isSocialReady } from '../lib/readiness';
+
+interface Props {
+  title: string;
+  ogTitle: string;
+  description: string;
+  ogImage: string;
+  ogImageAlt: string;
+  notFound?: boolean;   // the 404 page: GitHub serves it at every missing address, so it claims none
+  home?: boolean;       // the home page: its title screen holds Skip to menu and the mute button, so no top bar;
+                        // and its player card holds #contact, so no footer
+}
+
+const { title, ogTitle, description, ogImage, ogImageAlt, notFound = false, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(ogImage, Astro.site).href;
+
+// The game work lives on the home page's menu, so the top bar links only Social media, once that page is built.
+const social = isSocialReady(platforms) ? copy.socialLink : null;
+const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);
+---
+
+<!doctype html>
+<html lang="en" class="backdrop">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-label" preload />
+    <meta name="description" content={description} />
+    {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <meta name="theme-color" content="#2f86ff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={copy.name} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    {!notFound && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {/* Page switching without a reload, so a level slides in. Without script, links load pages as usual. */}
+    <ClientRouter />
+  </head>
+  <body>
+    {!home && (
+      <>
+        <a class="skip" href="#main">Skip to content</a>
+        <header class="topbar">
+          <div class="wrap">
+            <a class="name tag" href="/#menu">{copy.name}</a>
+            {social && (
+              <nav aria-label="Main">
+                <a class="tag" href={social.href} aria-current={current(social.href)}>{social.label}</a>
+              </nav>
+            )}
+            <MuteButton />
+          </div>
+        </header>
+      </>
+    )}
+    <main id="main" transition:animate="slide"><slot /></main>
+    {!home && (
+      <footer id="contact" class="contact">
+        <div class="wrap">
+          <h2>Contact</h2>
+          <ContactList look="tags" />
+        </div>
+      </footer>
+    )}
+    <script>
+      import '../scripts/sound.ts';
+    </script>
+  </body>
+</html>

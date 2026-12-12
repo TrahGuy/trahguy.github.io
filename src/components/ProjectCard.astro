@@ -1,0 +1,86 @@
+---
+import { Picture } from 'astro:assets';
+import { copy } from '../content/copy';
+import type { Project } from '../content/projects';
+import { visitLine } from '../lib/format';
+import { image, widthsFor } from '../lib/images';
+
+interface Props {
+  project: Project;
+  level: 1 | 2 | 3;
+}
+
+const { project, level } = Astro.props;
+const { slug, title, when, writeUp, parts, media, visits, thumbnails } = project;
+const visit = visitLine(visits);
+
+// With an odd count, the first item spans the card and the rest pair up beneath it (the CSS uses the same rule).
+const firstSpans = media.length % 2 === 1;
+---
+
+<article class="project" id={slug}>
+  <header class="project-head">
+    <p class="level-badge">{`${copy.level.badge} ${level}`}</p>
+    <h1 class="halo">{title}</h1>
+    <p class="when">{when}</p>
+    <p class="status">{copy.cardLabels.status}</p>
+  </header>
+  {media.length > 0 && (
+    <div class="media">
+      {media.map((m, i) => {
+        const src = image(`cards/${slug}/${m.file}`);
+        // Each level page holds one card, so its first still can be the page's largest paint: it loads at once.
+        const eager = i === 0;
+        const picture = (
+          <Picture
+            src={src}
+            formats={['avif', 'webp']}
+            widths={widthsFor(src.width)}
+            sizes={i === 0 && firstSpans
+              ? '(min-width: 72rem) 64rem, 100vw'
+              : '(min-width: 72rem) 32rem, (min-width: 40rem) 50vw, 100vw'}
+            alt={m.alt}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchpriority={eager ? 'high' : undefined}
+          />
+        );
+        // A caption sits right under its own picture, as a figure.
+        return m.caption ? <figure>{picture}<figcaption>{m.caption}</figcaption></figure> : picture;
+      })}
+    </div>
+  )}
+  {/* The parts are the write-up's list of systems, so they sit inside it, after the first paragraph. The explicit
+      spaces keep the page's text from running words together once Astro strips the whitespace between tags. */}
+  <div class="write-up pop">
+    {writeUp.slice(0, 1).map(p => <><p>{p}</p>{' '}</>)}
+    {parts && parts.length > 0 && (
+      <><ul class="parts">{parts.map(p => <><li>{p}</li>{' '}</>)}</ul>{' '}</>
+    )}
+    {writeUp.slice(1).map(p => <><p>{p}</p>{' '}</>)}
+  </div>
+  {visit && <p class="visits">{visit}</p>}
+  {thumbnails && (
+    <div class="thumbnails pop">
+      <p class="label">{thumbnails.label}</p>
+      {thumbnails.files.length > 0 && (
+        <ul>
+          {thumbnails.files.map(t => {
+            const src = image(`thumbnails/${t.file}`);
+            return (
+              <li>
+                <Picture
+                  src={src}
+                  formats={['avif', 'webp']}
+                  widths={widthsFor(Math.min(src.width, 640))}
+                  sizes="(min-width: 72rem) 15rem, (min-width: 40rem) 25vw, 50vw"
+                  alt={t.alt}
+                  loading="lazy"
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  )}
+</article>

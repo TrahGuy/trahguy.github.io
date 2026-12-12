@@ -1,0 +1,14 @@
+---
+import { copy } from '../content/copy';
+import { inputs } from '../content/inputs';
+---
+
+{/* On the player card */}
+<section id="how-i-work">
+  <h4>How I work</h4>
+  <ul class="how">
+    <li>{copy.howIWork.ai}</li>
+    <li>{copy.howIWork.testing}</li>
+    {inputs.confirmsChangeNotes === true && <li>{copy.howIWork.changeNotes}</li>}
+  </ul>
+</section>

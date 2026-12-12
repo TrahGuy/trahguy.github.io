@@ -1,0 +1,21 @@
+---
+import { copy } from '../content/copy';
+---
+
+{/* The trailer: the reel in an ink frame. Its play button stays hidden until the page's script shows it; until then
+    the video's own controls play it. */}
+<figure id="reel" class="trailer">
+  <div class="frame">
+    <video controls playsinline preload="none" poster="/reel/reel-poster.webp" width="1280" height="720">
+      <source src="/reel/reel-720p.mp4" type="video/mp4" />
+    </video>
+    <button type="button" class="trailer-play" data-cue="click" hidden>
+      <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 4.2v15.6L20 12z" /></svg></span>
+      <span class="tag">{copy.title.trailer}</span>
+    </button>
+  </div>
+  <figcaption>
+    {/* The explicit space keeps the two sentences apart in the page's text once Astro compresses the HTML. */}
+    <p>{copy.reelLines[0]}</p>{' '}<p>{copy.reelLines[1]}</p>
+  </figcaption>
+</figure>

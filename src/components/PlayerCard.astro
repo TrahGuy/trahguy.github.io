@@ -1,0 +1,42 @@
+---
+import { Picture } from 'astro:assets';
+import ContactList from './ContactList.astro';
+import HowIWork from './HowIWork.astro';
+import RateHours from './RateHours.astro';
+import { copy } from '../content/copy';
+import { inputs } from '../content/inputs';
+import { dotParts } from '../lib/format';
+import { image } from '../lib/images';
+
+const photo = inputs.photo ? image(`about/${inputs.photo}`) : null;
+---
+
+{/* The player card, shown in full (12-12): his photo, name and player line, the About paragraph, then How I work,
+    Rate and hours, and Contact. On the home page #contact is here; every other page has it in its footer. */}
+<section id="player" class="panel pop">
+  {photo && (
+    <div class="face">
+      <Picture
+        src={photo}
+        formats={['avif', 'webp']}
+        widths={[240, 480]}
+        sizes="128px"
+        alt="Photo of Michael Romero"
+        loading="lazy"
+      />
+    </div>
+  )}
+  <h3>Michael Romero</h3>
+  <p class="player-line">{dotParts(copy.player).map((part, i) => <>{i > 0 && ' '}<span>{part}</span></>)}</p>
+  <p class="about">
+    I'm a Roblox game and content producer from the Philippines, and I'm looking for a long-term remote role with a
+    game team. I build complete Roblox games and updates in Roblox Studio, from the core loop and rewards to the UI,
+    testing and publishing. Outside work, I enjoy guitar, gaming and gardening.
+  </p>
+  <HowIWork />
+  <RateHours monthlyRate={inputs.monthlyRate} overlap={inputs.overlap} />
+  <section id="contact" class="contact">
+    <h4>Contact</h4>
+    <ContactList look="buttons" />
+  </section>
+</section>

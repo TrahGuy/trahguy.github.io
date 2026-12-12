@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Hud from '../components/Hud.astro';
+import LevelTiles from '../components/LevelTiles.astro';
+import PlayerCard from '../components/PlayerCard.astro';
+import TitleScreen from '../components/TitleScreen.astro';
+import { copy } from '../content/copy';
+---
+
+<Base
+  title={`${copy.name} · Roblox game developer`}
+  ogTitle={copy.roleLine}
+  description={copy.proofLine}
+  ogImage="/og/home.jpg"
+  ogImageAlt="My avatar running off with a stolen sprout pod while a giant brick guardian chases, in Steal a Sprout"
+  home
+>
+  <TitleScreen />
+  {/* The menu hub: the intro, the HUD, the level tiles and the player card. START leads here; its heading can take
+      focus, so the script can move focus to it. */}
+  <section id="menu" class="menu backdrop" aria-labelledby="menu-title">
+    <div class="wrap">
+      <div class="intro panel pop">
+        <h2 id="menu-title" tabindex="-1">{copy.roleLine}</h2>
+        <p>{copy.proofLine}</p>
+      </div>
+      <Hud />
+      <LevelTiles />
+      <PlayerCard />
+    </div>
+  </section>
+</Base>

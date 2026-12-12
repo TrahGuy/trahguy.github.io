@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import SocialRow from '../../components/SocialRow.astro';
+import { copy } from '../../content/copy';
+import { platforms, tasks, type Platform } from '../../content/social';
+import { isSocialReady, readyPlatforms } from '../../lib/readiness';
+
+// The page exists only once a platform has its dated growth screenshot and a best post. Until then this returns
+// nothing, so no /social-media/ page is built and no link to it appears.
+export function getStaticPaths() {
+  return isSocialReady(platforms)
+    ? [{ params: { index: undefined }, props: { platforms: readyPlatforms(platforms), tasks } }]
+    : [];
+}
+
+interface Props {
+  platforms: Platform[];
+  tasks: string[];
+}
+
+const { platforms: ready, tasks: done } = Astro.props;
+---
+
+<Base
+  title={`Social media · ${copy.name}`}
+  ogTitle="Social media: growth on my own channels"
+  description="Dated growth on my own channels, with screenshots and my best posts."
+  ogImage="/og/social-media.jpg"
+  ogImageAlt="A frame from one of my own posts"
+>
+  {/* In the game look: the outlined title on the sky with a tag per platform, which jumps to its row; each row, and
+      the task list, sits on a panel. */}
+  <section class="page-head">
+    <div class="wrap">
+      <h1 class="halo">Social media</h1>
+      <p class="tags">{ready.map(p => <a class="tag" href={`#${p.name.toLowerCase()}`}>{p.name}</a>)}</p>
+    </div>
+  </section>
+  <div class="wrap social">
+    {ready.map(p => <div class="panel"><SocialRow platform={p} /></div>)}
+    {done.length > 0 && (
+      <section id="what-i-do" class="panel">
+        <div class="wrap">
+          <h2>What I do</h2>
+          <ul class="how">
+            {done.map(t => <li>{t}</li>)}
+          </ul>
+        </div>
+      </section>
+    )}
+  </div>
+</Base>

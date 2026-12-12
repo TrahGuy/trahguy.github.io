@@ -1,0 +1,17 @@
+---
+import { inputs } from '../content/inputs';
+
+interface Props {
+  look: 'buttons' | 'tags';   // cyan buttons on the player card; ink tags in the footer
+}
+
+const linkClass = Astro.props.look === 'buttons' ? 'btn system' : 'tag';
+---
+
+{/* His three ways to be reached, with the same words wherever they show: his email, his OnlineJobs.ph profile and
+    his resume. */}
+<ul class="contact-links">
+  {inputs.email && <li><a class={linkClass} href={`mailto:${inputs.email}`}>{inputs.email}</a></li>}
+  {inputs.oljProfileUrl && <li><a class={linkClass} href={inputs.oljProfileUrl}>My OnlineJobs.ph profile</a></li>}
+  <li><a class={linkClass} href="/resume/Michael-Romero-Resume.pdf">Download my resume (PDF)</a></li>
+</ul>
