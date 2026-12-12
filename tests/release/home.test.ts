@@ -1,4 +1,5 @@
 import { parse, type HTMLElement } from 'node-html-parser';
+import { bonus } from '../../src/content/bonus';
 import { copy } from '../../src/content/copy';
 import { inputs } from '../../src/content/inputs';
 import { levels } from '../../src/content/levels';
@@ -55,10 +56,10 @@ test('the blocks come in the design order', () => {
   expect(doc.querySelectorAll('main > section').map(e => e.id)).toEqual(['title', 'menu']);
 });
 
-test("the menu's intro: the site's subheading as its focusable heading, then the summary sentence", () => {
+test("the menu's intro: the site's subheading as its focusable heading, then the summary sentence and the bonus line", () => {
   const h = doc.querySelector('#menu h2#menu-title')!;
   expect([normalize(h.text), h.getAttribute('tabindex')]).toEqual([copy.roleLine, '-1']);
-  expect(normalize(doc.querySelector('#menu')!.text)).toContain(copy.proofLine);
+  expect(doc.querySelectorAll('#menu .intro p').map(p => normalize(p.text))).toEqual([copy.proofLine, copy.bonusLine]);
 });
 
 test('the HUD: real stats only, each one tied to the projects', () => {   // anti-goal: no inflated number
@@ -82,7 +83,7 @@ test('the reel caption discloses the cloned voice and the AI edit', () => {
 });
 
 test('the menu tiles: three levels in order, each a link to its page with its badge, words, status and ENTER', () => {
-  const tiles = doc.querySelectorAll('#menu ul.tiles > li > a.tile');
+  const tiles = doc.querySelectorAll('#menu ul.tiles > li > a.tile').filter(a => !a.classList.contains('bonus'));
   expect(tiles.map(a => a.getAttribute('href'))).toEqual(levels.map(l => l.path));
   tiles.forEach((a, i) => {
     const l = levels[i];
@@ -92,6 +93,17 @@ test('the menu tiles: three levels in order, each a link to its page with its ba
     expect([img.getAttribute('alt'), img.getAttribute('loading')]).toEqual([l.project.media[0].alt, 'lazy']);
   });
   if (!isSocialReady(platforms)) expect(links('Social media')).toEqual([]);
+});
+
+test('the bonus tile: last in the list, a link to the bonus level with its badge, words, status, strip and ENTER', () => {
+  const items = doc.querySelectorAll('#menu ul.tiles > li');
+  expect(items).toHaveLength(4);
+  const a = items[3].querySelector('a.tile.bonus')!;
+  expect([a.getAttribute('href'), a.getAttribute('data-cue')]).toEqual([bonus.path, 'whoosh']);
+  expect([a.querySelector('.badge'), a.querySelector('h3'), a.querySelector('.line'), a.querySelector('.status'), a.querySelector('.enter')]
+    .map(e => normalize(e!.text))).toEqual(['BONUS LEVEL', 'Lamplight Pixels', bonus.tileLine, bonus.status, 'ENTER']);
+  const img = a.querySelector('img')!;
+  expect([img.getAttribute('alt'), img.getAttribute('loading')]).toEqual([bonus.stripAlt, 'lazy']);
 });
 
 test('How I work, with the change-notes line only when he confirmed it', () => {

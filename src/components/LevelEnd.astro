@@ -1,18 +1,17 @@
 ---
 import { copy } from '../content/copy';
-import { nextLevel, type Level } from '../content/levels';
 
 interface Props {
-  level: Level;
+  next: string | null;   // where NEXT LEVEL goes; null ends the page with CONTACT ME
 }
 
-const next = nextLevel(Astro.props.level);
+const { next } = Astro.props;
 ---
 
-{/* The end of a level: back to the menu, then on to the next level, or to his contact after the last one. */}
+{/* The end of a level: back to the menu, then on to the next stop, or to his contact at the very end. */}
 <div class="level-end pop">
   <a class="btn system" href="/#menu" data-cue="back">{copy.level.back}</a>
   {next
-    ? <a class="btn enter" href={next.path} data-cue="whoosh">{copy.level.next}</a>
+    ? <a class="btn enter" href={next} data-cue="whoosh">{copy.level.next}</a>
     : <a class="btn enter" href="/#contact">{copy.level.contact}</a>}
 </div>

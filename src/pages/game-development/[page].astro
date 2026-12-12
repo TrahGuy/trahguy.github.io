@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import LevelEnd from '../../components/LevelEnd.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { copy } from '../../content/copy';
-import { levels, type Level } from '../../content/levels';
+import { levels, nextPath, type Level } from '../../content/levels';
 
 export function getStaticPaths() {
   return levels.map(level => ({ params: { page: level.page }, props: { level } }));
@@ -27,6 +27,6 @@ const { n, page, tileTitle, description, project } = level;
 >
   <div class="wrap level">
     <ProjectCard project={project} level={n} />
-    <LevelEnd level={level} />
+    <LevelEnd next={nextPath(level)} />
   </div>
 </Base>

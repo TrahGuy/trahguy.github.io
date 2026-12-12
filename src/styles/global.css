@@ -181,11 +181,14 @@ a:hover { text-decoration-thickness: 0.16em; }
   background-repeat: no-repeat;
 }
 
-/* A white panel with an ink border and an ink lip. A level page's pictures, write-up and thumbnails are panels. */
+/* A white panel with an ink border and an ink lip. A level page's pictures, write-up and thumbnails are panels, and so
+   are the bonus level's process strip and clip cards. */
 .panel,
 .project .media,
 .project .write-up,
-.project .thumbnails {
+.project .thumbnails,
+.project .process,
+.project .clip {
   border: 3px solid var(--ink);
   border-radius: 16px;
   box-shadow: 0 6px 0 var(--ink);
@@ -193,11 +196,13 @@ a:hover { text-decoration-thickness: 0.16em; }
   color: var(--text);
 }
 
-/* An ink pill with white words, for short labels on the sky: a level page's dates, status and visits. */
+/* An ink pill with white words, for short labels on the sky: a level page's dates, status and visits, and the bonus
+   level's count. */
 .tag,
 .project .when,
 .project .status,
-.project .visits {
+.project .visits,
+.project .stats {
   display: inline-block;
   margin: 0;
   padding: 0.2em 0.8em;
@@ -262,8 +267,9 @@ a:hover { text-decoration-thickness: 0.16em; }
 .btn:focus-visible { box-shadow: 0 4px 0 var(--ink), 0 0 0 6px var(--focus-halo); }
 .tile:focus-visible { box-shadow: 0 6px 0 var(--ink), 0 0 0 6px var(--focus-halo); }
 
-/* LEVEL n: ink on the logo's yellow, with an ink border and lip. */
-.level-badge {
+/* LEVEL n: ink on the logo's yellow, with an ink border and lip. The bonus level's menu tile wears it too. */
+.level-badge,
+.tile .badge {
   margin: 0;
   padding: 0.4em 0.8em 0.25em;
   border: 3px solid var(--ink);
@@ -434,6 +440,9 @@ main > section {
   cursor: pointer;
 }
 
+/* The frame clips what is inside it, so the button draws its focus rings inside its own edge, as the clips' do. */
+.trailer-play:focus-visible { outline-offset: -9px; box-shadow: inset 0 0 0 6px var(--focus-halo); }
+
 .trailer .disc {
   display: grid;
   place-items: center;
@@ -550,7 +559,7 @@ main > section {
 .menu .btn { border-width: 4px; box-shadow: 0 5px 0 var(--ink); }
 .menu .btn:focus-visible { box-shadow: 0 5px 0 var(--ink), 0 0 0 6px var(--focus-halo); }
 
-/* The intro: the site's subheading as the menu's heading, then the summary sentence */
+/* The intro: the site's subheading as the menu's heading, then the summary sentence and the bonus line */
 .menu .intro { padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1.25rem, 3vw, 2rem); }
 
 .menu .intro h2 {
@@ -565,6 +574,7 @@ main > section {
 }
 
 .menu .intro p { max-width: 48rem; margin: 0; }
+.menu .intro p + p { margin-top: 0.6em; }
 
 /* The HUD: real stats on ink panels, with orange numbers. On a phone each stat is one row; from 48rem the three sit
    side by side, each number over its label, as in v2. */
@@ -674,7 +684,8 @@ main > section {
 
 /* A "·" line breaks only between its parts. A part too long for the line on its own still wraps inside itself. */
 .tile .line span,
-#player .player-line span { display: inline-block; }
+#player .player-line span,
+.project .stats span { display: inline-block; }
 
 .tile .enter { margin: auto 1.1rem 1.4rem; }
 
@@ -698,6 +709,33 @@ main > section {
   font-family: var(--font-display);
   text-transform: uppercase;
   font-size: calc(var(--size) * 0.45);
+}
+
+/* The bonus level's tile, last in the list: its badge, the four Shorts' frames whole on the white panel (the level
+   tiles' 16:9 crop would cut the outer two), then its words. On a phone it stacks like the others, the frames on top.
+   From 48rem it spans the row under the three levels: the frames at the left, the words at the right. */
+.tile.bonus picture { order: -1; padding: clamp(0.9rem, 2vw, 1.25rem) clamp(0.9rem, 2vw, 1.25rem) 0; }
+.tile.bonus img { aspect-ratio: auto 1576 / 652; object-fit: contain; border-bottom: 0; }   /* the strip's own size */
+.tile .badge { margin: 0.9rem 1.1rem 0; }
+
+@media (min-width: 48rem) {
+  .tiles > .bonus { grid-column: 1 / -1; }
+
+  .tile.bonus {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas: "strip badge" "strip title" "strip line" "strip status" "strip enter";
+    align-items: start;
+    justify-items: start;
+  }
+
+  .tile.bonus picture { grid-area: strip; align-self: center; justify-self: stretch; padding: 1.25rem; }
+  .tile.bonus .badge { grid-area: badge; margin-top: 1.4rem; }
+  .tile.bonus h3 { grid-area: title; }
+  .tile.bonus .line { grid-area: line; }
+  .tile.bonus .status { grid-area: status; }
+  .tile.bonus .enter { grid-area: enter; }
 }
 
 /* The player card, after v2: his photo framed in ink, his name in capitals and the player line, then the About
@@ -885,6 +923,155 @@ main > .page-head { padding-block: clamp(1.5rem, 5vw, 3rem) 0; }
   margin-top: 2rem;
 }
 
+/* The bonus level, Lamplight Pixels. Its head is a level card's; then come the channel buttons, the write-up, the
+   process strip, the four Shorts and the dated count, each on a fill: buttons, panels and an ink tag. */
+.project .channels { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
+
+/* How a Short gets made: five numbered steps in a row, wrapping in order where the row is too narrow. Each step is a
+   small panel with its tag: ME on the badges' yellow, AI on ink. */
+.project .process { margin-top: 1.5rem; padding: clamp(1rem, 3vw, 1.5rem); }
+
+.process h2 {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.process ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.process li {
+  counter-increment: step;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--ink);
+  background: var(--surface);
+}
+
+/* Each step's number, from the list's order. Screen readers already hear that order, so the number stays silent. */
+.process li::before {
+  content: counter(step) / "";
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.process .step { font-family: var(--font-label); line-height: 1.3; }
+
+.process .who {
+  margin-top: auto;
+  padding: 0.15em 0.75em;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.process .who.me { background: var(--logo); color: var(--text); box-shadow: inset 0 0 0 2px var(--ink); }
+.process .who.ai { background: var(--ink); color: var(--on-ink); }
+
+/* The four Shorts: 2 per row on phones, 4 in a row from 48rem. Each is a panel: its format on an ink tag, the clip in
+   an ink frame with its play button over the poster (as the trailer's), then its title and dated numbers. */
+.project .clips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .project .clips { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+}
+
+.project .clips > li { display: grid; }
+.project .clip { margin: 0; padding: 0.6rem; }
+.clip .format { max-width: 100%; margin-bottom: 0.5rem; font-size: 0.85rem; }
+
+.clip .frame {
+  position: relative;
+  overflow: clip;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--ink);
+}
+
+.clip video { width: 100%; }
+
+.clip-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* The frame clips what is inside it, so the play button draws its focus rings inside its own edge. */
+.clip-play:focus-visible { outline-offset: -9px; box-shadow: inset 0 0 0 6px var(--focus-halo); }
+
+.clip .disc {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: inset 0 4px 0 rgb(255 255 255 / 0.4), 0 4px 0 var(--ink);
+  background: linear-gradient(var(--enter-top), var(--enter));
+}
+
+.clip .disc svg { width: 44%; height: 44%; margin-left: 9%; }
+
+.clip-play .tag {
+  position: absolute;
+  left: 0.4rem;
+  bottom: 0.4rem;
+  max-width: calc(100% - 0.8rem);
+  padding: 0.15em 0.6em;
+  font-size: 0.8rem;
+}
+
+.clip figcaption { margin-top: 0.6rem; }
+
+.clip h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.clip .views { margin: 0; color: var(--muted); font-family: var(--font-label); }
+.clip .stat { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+.project .stats { margin-top: 1.5rem; }
+
 /* Social media: the head's tags jump to each platform, and each platform's row, and the task list, sits on a panel
    (a panel family sets its own padding, as the menu's and the level's do). */
 .page-head .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
@@ -949,26 +1136,29 @@ footer.contact .tag {
   font-size: 1rem;
 }
 
-/* Motion. Buttons, tiles and the trailer's play disc bounce: a hover lifts 3 px and grows a little; a press squashes
-   and sinks onto a flattened lip. All of it runs on --dur, which is 0s with motion turned off; and with motion off
-   nothing lifts, grows or squashes, so a press only flattens the lip. These rules sit last, after every lip they
-   flatten. */
+/* Motion. Buttons, tiles and the play discs (the trailer's and the clips') bounce: a hover lifts 3 px and grows a
+   little; a press squashes and sinks onto a flattened lip. All of it runs on --dur, which is 0s with motion turned
+   off; and with motion off nothing lifts, grows or squashes, so a press only flattens the lip. These rules sit last,
+   after every lip they flatten. */
 .btn,
 .tile,
-.trailer .disc {
+.trailer .disc,
+.clip .disc {
   transition: translate var(--dur) var(--bounce), scale var(--dur) var(--bounce), box-shadow var(--dur) ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .btn:hover,
-  .trailer-play:hover .disc { translate: 0 -3px; scale: 1.05; }
+  .trailer-play:hover .disc,
+  .clip-play:hover .disc { translate: 0 -3px; scale: 1.05; }
 
   .title-screen .start:hover { scale: 1.07; }
   .tile:hover { translate: 0 -3px; scale: 1.04; }
 
   .btn:active,
   .tile:active,
-  .trailer-play:active .disc { translate: 0 2px; scale: 1.03 0.94; }
+  .trailer-play:active .disc,
+  .clip-play:active .disc { translate: 0 2px; scale: 1.03 0.94; }
 }
 
 .btn:active,
@@ -976,6 +1166,7 @@ footer.contact .tag {
 .menu .tile:active { box-shadow: 0 1px 0 var(--ink); }
 .title-screen .mute:active { box-shadow: 0 0.1cqi 0 var(--ink); }
 .trailer-play:active .disc { box-shadow: inset 0 0.6cqi 0 rgb(255 255 255 / 0.4), 0 0.1cqi 0 var(--ink); }
+.clip-play:active .disc { box-shadow: inset 0 4px 0 rgb(255 255 255 / 0.4), 0 1px 0 var(--ink); }
 
 .title-screen .start:active {
   box-shadow: inset 0 0.8cqi 0 rgb(255 255 255 / 0.45), 0 0.1cqi 0 var(--accent-lip), 0 0.1cqi 0 0.55cqi var(--ink);

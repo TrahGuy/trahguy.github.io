@@ -1,12 +1,16 @@
 ---
 import { Picture } from 'astro:assets';
+import { bonus } from '../content/bonus';
 import { copy } from '../content/copy';
 import { levels } from '../content/levels';
 import { dotParts } from '../lib/format';
 import { image, widthsFor } from '../lib/images';
+
+const strip = image('cards/lamplight-pixels/strip.png');
 ---
 
-{/* One tile per level, each a link to its level page. The stills are lazy: the menu sits below the first screen. */}
+{/* One tile per level, each a link to its level page, then the bonus level's tile. The pictures are lazy: the menu
+    sits below the first screen. */}
 <ul class="tiles" id="levels">
   {levels.map(l => {
     const still = l.project.media[0];
@@ -31,4 +35,23 @@ import { image, widthsFor } from '../lib/images';
       </li>
     );
   })}
+  {/* The bonus level: its badge, the four Shorts' frames in one strip, then its words. The strip's sizes follow its
+      width: the frames' column from 48rem, the tile's width on a phone. */}
+  <li class="bonus pop">
+    <a class="tile panel bonus" href={bonus.path} data-cue="whoosh">
+      <span class="badge">{bonus.badge}</span>
+      <Picture
+        src={strip}
+        formats={['avif', 'webp']}
+        widths={widthsFor(Math.min(strip.width, 1440))}
+        sizes="(min-width: 70rem) 37rem, (min-width: 48rem) calc(60vw - 5.25rem), calc(100vw - 4.25rem)"
+        alt={bonus.stripAlt}
+        loading="lazy"
+      />
+      <h3>{bonus.title}</h3>
+      <p class="line">{dotParts(bonus.tileLine).map((part, i) => <>{i > 0 && ' '}<span>{part}</span></>)}</p>
+      <p class="status">{bonus.status}</p>
+      <span class="btn enter">{copy.level.enter}</span>
+    </a>
+  </li>
 </ul>

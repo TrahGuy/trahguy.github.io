@@ -1,4 +1,5 @@
 import type { HTMLElement } from 'node-html-parser';
+import { bonus } from '../../src/content/bonus';
 import { loadPage, SITE } from './helpers';
 
 const pages = [
@@ -34,6 +35,15 @@ const pages = [
     description: '+1 Yeet the Computer is a live Roblox game with real players. Office Mayhem was an update for it, live since 28 Oct 2026.',
     ogImage: '/og/office-mayhem-update.jpg',
     ogImageAlt: 'The rebuilt shop on PC: Packs, Passes and Boosts tabs above income and power packs',
+  },
+  // The bonus level: its preview shows the four Shorts' frames, in the words signed off with them.
+  {
+    path: '/lamplight-pixels/',
+    title: 'Lamplight Pixels · Michael Romero (Maykel)',
+    ogTitle: 'Bonus level: Lamplight Pixels',
+    description: 'Lamplight Pixels is my pixel-art Shorts channel on YouTube and Facebook: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
+    ogImage: '/og/lamplight-pixels.jpg',
+    ogImageAlt: bonus.ogImageAlt,
   },
 ];
 

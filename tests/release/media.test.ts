@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import sharp from 'sharp';
+import { bonus } from '../../src/content/bonus';
 import { projects, type Media } from '../../src/content/projects';
 import { CUE_FILE, CUES } from '../../src/scripts/sound-core';
 import { bySlug, committableFiles, existsExactCase, FONT_SHA256, sortForMetadata, unexpectedTags } from './helpers';
@@ -62,8 +63,39 @@ test('the reel poster has the right size', async () => {
   expect(await dims('public/reel/reel-poster.webp')).toEqual([1280, 720]);
 });
 
+// The Pool's cap is Maykel's exception of 12-12: under 10 MB its tile dither smooths away.
+const clipCap = (slug: string) => (slug === 'the-pool' ? 18_000_000 : 10_000_000);
+
+test('each Short is a 540 × 960 faststart MP4 within its cap, as long as its label says', () => {
+  for (const s of bonus.shorts) {
+    const f = `public/shorts/${s.slug}.mp4`, p = ffprobe(f), atoms = topLevelAtoms(f);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(clipCap(s.slug));
+    expect([p.width, p.height, p.vcodec, p.acodec], f).toEqual([540, 960, 'h264', 'aac']);
+    expect(p.duration, f).toBeGreaterThan(s.seconds - 0.1);
+    expect(p.duration, f).toBeLessThan(s.seconds + 1);
+    expect(atoms.indexOf('moov'), f).toBeGreaterThanOrEqual(0);
+    expect(atoms.indexOf('moov'), f).toBeLessThan(atoms.indexOf('mdat'));
+  }
+});
+
+test('each poster is a 540 × 960 WebP of 60,000 B or less, and each master is the full 1080 × 1920 frame', async () => {
+  for (const s of bonus.shorts) {
+    const f = `public/shorts/${s.slug}.webp`;
+    expect([(await sharp(f).metadata()).format, ...(await dims(f))], f).toEqual(['webp', 540, 960]);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(60_000);
+    expect(await dims(`src/og-source/lamplight-pixels/${s.slug}.png`), s.slug).toEqual([1080, 1920]);
+  }
+});
+
+test('the menu strip: the four frames side by side, at most 1600 px wide, and its alt texts say what they show', async () => {
+  const [w, h] = await dims('src/assets/cards/lamplight-pixels/strip.png');
+  expect(w).toBeLessThanOrEqual(1600);
+  expect(w / h).toBeGreaterThan(2);
+  for (const alt of [bonus.stripAlt, bonus.ogImageAlt]) expect(alt.split(' ').length, alt).toBeGreaterThanOrEqual(5);
+});
+
 test('link previews: one per page, 1200 × 630, 300,000 B or less, framed on the sky', async () => {
-  for (const name of ['home', 'steal-a-sprout', 'happy-duck-arcade', 'office-mayhem-update']) {
+  for (const name of ['home', 'steal-a-sprout', 'happy-duck-arcade', 'office-mayhem-update', 'lamplight-pixels']) {
     const f = `public/og/${name}.jpg`;
     expect(await dims(f), f).toEqual([1200, 630]);
     expect(statSync(f).size, f).toBeLessThanOrEqual(300_000);
@@ -135,7 +167,8 @@ test('nothing a commit would take carries metadata about where or how it was mad
   // The scan must see the files it guards, or it passes on nothing.
   expect(images).toEqual(expect.arrayContaining(['public/og/home.jpg', 'public/reel/reel-poster.webp',
     'src/assets/cards/steal-a-sprout/steal-a-sprout-01.jpg', 'src/assets/thumbnails/sprout-thumb-01.jpg',
-    'src/assets/about/photo.jpg']));
+    'src/assets/about/photo.jpg', 'public/shorts/the-pool.webp', 'src/assets/cards/lamplight-pixels/strip.png',
+    'src/og-source/lamplight-pixels/the-pool.png']));
   // A colour profile can name the device or app that made a picture, so none may stay: strip-image.mjs converts the
   // pixels to sRGB and writes no profile.
   for (const f of images) {
@@ -143,6 +176,7 @@ test('nothing a commit would take carries metadata about where or how it was mad
     expect([f, m.exif, m.xmp, m.iptc, m.icc]).toEqual([f, undefined, undefined, undefined, undefined]);
   }
   expect(videos).toContain('public/reel/reel-720p.mp4');
+  expect(videos).toContain('public/shorts/the-pool.mp4');
   for (const f of videos) {
     const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format_tags:stream_tags', '-of', 'json', f],
       { encoding: 'utf8' }));

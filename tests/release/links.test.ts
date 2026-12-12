@@ -1,10 +1,12 @@
 import { parse } from 'node-html-parser';
+import { bonus } from '../../src/content/bonus';
+import { inputs } from '../../src/content/inputs';
 import { levels } from '../../src/content/levels';
-import { distHtmlFiles, internalUrls, read, resolveDist, robloxUrls } from './helpers';
+import { distHtmlFiles, internalUrls, read, resolveDist, robloxUrls, SITE } from './helpers';
 
 test('the checks below see the built pages', () => {
   expect(distHtmlFiles()).toEqual(
-    expect.arrayContaining(['dist/index.html', ...levels.map(l => `dist${l.path}index.html`)]));
+    expect.arrayContaining(['dist/index.html', ...levels.map(l => `dist${l.path}index.html`), `dist${bonus.path}index.html`]));
 });
 
 test('internal URLs resolve with exact case', () => {   // Review Focus 1
@@ -54,4 +56,14 @@ test('fragment links land on an element', () => {
       expect(target.querySelector(`[id="${id}"]`), `${href} in ${f}`).not.toBeNull();
     }
   }
+});
+
+test('the site links out to exactly four places: his email, his profile and the two channels', () => {
+  const out = new Set<string>();
+  for (const f of distHtmlFiles()) for (const a of parse(read(f)).querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href')!;
+    if (/^(https?:|mailto:)/i.test(href) && !href.startsWith(SITE)) out.add(href);
+  }
+  expect([...out].sort()).toEqual([`mailto:${inputs.email}`, String(inputs.oljProfileUrl),
+    'https://www.facebook.com/lamplightpixels', 'https://www.youtube.com/@lamplightpixels'].sort());
 });

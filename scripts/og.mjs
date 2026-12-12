@@ -1,8 +1,9 @@
 // Draw the link-preview images in the game look: each picture framed in ink on the sky.
 //   node scripts/og.mjs
-// Rewrites public/og/home.jpg and one preview per level page, the same way every time: 1200 × 630 JPEG, sRGB, no
-// text, no metadata (sharp writes none unless asked to). The home picture's source sits in src/og-source/, outside
-// src/assets, so the site's image glob never serves it; each level uses its project's first still.
+// Rewrites public/og/home.jpg, one preview per level page and the bonus level's, the same way every time: 1200 × 630
+// JPEG, sRGB, no text, no metadata (sharp writes none unless asked to). The home picture's source sits in
+// src/og-source/, outside src/assets, so the site's image glob never serves it; each level uses its project's first
+// still; the bonus level's shows its four Shorts' frames (src/og-source/lamplight-pixels/) as 9:16 pictures in a row.
 import sharp from 'sharp';
 
 const W = 1200, H = 630;
@@ -39,3 +40,25 @@ for (const [out, source] of Object.entries(PREVIEWS)) {
     .toColourspace('srgb').jpeg({ quality: 85, mozjpeg: true }).toFile(out);
   console.log(`og: ${out} from ${source}`);
 }
+
+// The bonus level's preview: its four Shorts' frames as 9:16 pictures in a row, each framed like the others.
+const SHORTS = ['the-pool', 'one-log', 'greenhouse', 'ice-cream-truck'];   // the bonus level's order
+const TALL = { width: 225, height: 400 }, GAP = 32;                         // each picture inside its frame: 9:16
+const TALL_FRAME = { width: TALL.width + 2 * BORDER, height: TALL.height + 2 * BORDER };
+const tallTop = Math.round((H - TALL_FRAME.height - LIP) / 2);
+const tallLefts = SHORTS.map((_, i) =>
+  (W - SHORTS.length * TALL_FRAME.width - (SHORTS.length - 1) * GAP) / 2 + i * (TALL_FRAME.width + GAP));
+const tallBox = (x, y) =>
+  `<rect x="${x}" y="${y}" width="${TALL_FRAME.width}" height="${TALL_FRAME.height}" rx="${RADIUS}" fill="${INK}"/>`;
+const tallFrames = svg(W, H, tallLefts.map(x => tallBox(x, tallTop + LIP)).join('') + tallLefts.map(x => tallBox(x, tallTop)).join(''));
+const tallCorners = svg(TALL.width, TALL.height, `<rect width="${TALL.width}" height="${TALL.height}" rx="${RADIUS - BORDER}"/>`);
+const tallPictures = [];
+for (const [i, slug] of SHORTS.entries()) {
+  const input = await sharp(`src/og-source/lamplight-pixels/${slug}.png`).resize(TALL).ensureAlpha()
+    .composite([{ input: tallCorners, blend: 'dest-in' }]).png().toBuffer();
+  tallPictures.push({ input, left: tallLefts[i] + BORDER, top: tallTop + BORDER });
+}
+await sharp(sky)
+  .composite([{ input: tallFrames }, ...tallPictures])
+  .toColourspace('srgb').jpeg({ quality: 85, mozjpeg: true }).toFile('public/og/lamplight-pixels.jpg');
+console.log('og: public/og/lamplight-pixels.jpg from src/og-source/lamplight-pixels/');

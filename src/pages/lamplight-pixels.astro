@@ -1,0 +1,22 @@
+---
+// The bonus level: Lamplight Pixels, his pixel-art Shorts channel. Level 3's NEXT LEVEL leads here, and the page ends
+// with CONTACT ME.
+import Base from '../layouts/Base.astro';
+import BonusCard from '../components/BonusCard.astro';
+import LevelEnd from '../components/LevelEnd.astro';
+import { bonus } from '../content/bonus';
+import { copy } from '../content/copy';
+---
+
+<Base
+  title={`${bonus.title} · ${copy.name}`}
+  ogTitle={bonus.ogTitle}
+  description={bonus.description}
+  ogImage="/og/lamplight-pixels.jpg"
+  ogImageAlt={bonus.ogImageAlt}
+>
+  <div class="wrap level">
+    <BonusCard />
+    <LevelEnd next={null} />
+  </div>
+</Base>

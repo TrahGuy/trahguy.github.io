@@ -1,4 +1,4 @@
-import { levels, nextLevel } from '../../src/content/levels';
+import { levels, nextLevel, nextPath } from '../../src/content/levels';
 import { projects } from '../../src/content/projects';
 
 test('three levels in the menu order, at the design addresses', () => {
@@ -28,4 +28,8 @@ test("each description is the write-up's own opening words, 160 characters or le
 
 test('next level: 1 to 2 to 3, and none after 3', () => {
   expect(levels.map(l => nextLevel(l)?.n ?? null)).toEqual([2, 3, null]);
+});
+
+test('after Level 3 the next stop is the bonus level', () => {
+  expect(levels.map(nextPath)).toEqual(['/game-development/happy-duck-arcade/', '/game-development/office-mayhem-update/', '/lamplight-pixels/']);
 });

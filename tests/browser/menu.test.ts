@@ -17,7 +17,7 @@ test('at 375 px the tiles stack in one column and the player card stacks', async
         name: box(document.querySelector('#player h3')),
       };
     });
-    expect(tiles, 'tiles').toHaveLength(3);
+    expect(tiles, 'tiles').toHaveLength(4);
     expect(new Set(tiles.map(t => t!.left)).size, 'one left edge').toBe(1);
     for (let i = 1; i < tiles.length; i++) expect(tiles[i]!.top, `tile ${i + 1} under tile ${i}`).toBeGreaterThan(tiles[i - 1]!.top);
     expect([face !== null, name !== null], 'the photo and the name').toEqual([true, true]);
@@ -27,13 +27,21 @@ test('at 375 px the tiles stack in one column and the player card stacks', async
   }
 });
 
-// Guard: the tiles already shared one row at 1280 px before the menu took this look.
-test('at 1280 px the three tiles share one row', async () => {
-  const { page, close } = await open('/', { width: 1280, height: 800 });
+// Motion off: below the fold the scroll-driven pop holds each tile at its first frame, scaled about its own centre,
+// so a wide tile's edges would sit further in than a narrow one's. The tiles are read at rest.
+test('at 1280 px the three level tiles share one row, and the bonus tile spans them below', async () => {
+  const { page, close } = await open('/', { width: 1280, height: 800, reducedMotion: true });
   try {
-    const tops = await page.evaluate(() => [...document.querySelectorAll('#menu .tile')].map(t => t.getBoundingClientRect().top));
-    expect(tops, 'tiles').toHaveLength(3);
-    expect(new Set(tops).size, 'one row').toBe(1);
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('#menu .tile')].map(t => {
+      const r = t.getBoundingClientRect();
+      return { top: r.top, left: r.left, right: r.right, bonus: t.classList.contains('bonus') };
+    }));
+    const row = boxes.filter(b => !b.bonus), tile = boxes.find(b => b.bonus)!;
+    expect(row).toHaveLength(3);
+    expect(new Set(row.map(b => b.top)).size, 'one row').toBe(1);
+    expect(tile.top, 'below the row').toBeGreaterThan(row[0].top);
+    expect(Math.abs(tile.left - row[0].left), 'from the first tile').toBeLessThanOrEqual(1);
+    expect(Math.abs(tile.right - row[2].right), 'to the third').toBeLessThanOrEqual(1);
   } finally {
     await close();
   }
@@ -49,7 +57,7 @@ test('the player line and the tile lines break only between their "·" parts', a
         return { text: p.textContent!.replace(/\s+/g, ' ').trim(),
           lines: [...p.querySelectorAll('span')].map(s => s.getBoundingClientRect().height / line) };
       }));
-      expect(lines, 'the player line and three tile lines').toHaveLength(4);
+      expect(lines, 'the player line and four tile lines').toHaveLength(5);
       for (const l of lines) {
         expect(l.lines.length, l.text).toBe(l.text.split(' · ').length);
         for (const n of l.lines) expect(n, `${l.text} at ${width} px`).toBeLessThan(1.5);

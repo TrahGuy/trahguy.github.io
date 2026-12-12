@@ -16,13 +16,14 @@ import { copy } from '../content/copy';
   home
 >
   <TitleScreen />
-  {/* The menu hub: the intro, the HUD, the level tiles and the player card. START leads here; its heading can take
-      focus, so the script can move focus to it. */}
+  {/* The menu hub: the intro, the HUD, the level tiles (the bonus level's last) and the player card. START leads here;
+      its heading can take focus, so the script can move focus to it. */}
   <section id="menu" class="menu backdrop" aria-labelledby="menu-title">
     <div class="wrap">
       <div class="intro panel pop">
         <h2 id="menu-title" tabindex="-1">{copy.roleLine}</h2>
         <p>{copy.proofLine}</p>
+        <p>{copy.bonusLine}</p>
       </div>
       <Hud />
       <LevelTiles />

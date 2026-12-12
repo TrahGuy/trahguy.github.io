@@ -1,5 +1,5 @@
 import type { HTMLElement } from 'node-html-parser';
-import { levels, nextLevel } from '../../src/content/levels';
+import { levels, nextPath } from '../../src/content/levels';
 import { loadPage, normalize, resolveDist } from './helpers';
 
 // Each project now has its own level page, so each card check reads the page that card lives on.
@@ -51,10 +51,9 @@ describe.each(levels)('level $n page', level => {
     for (const img of [first, ...rest]) expect(img.getAttribute('alt')!.length).toBeGreaterThan(0);
   });
 
-  test('the end: BACK TO MENU, then NEXT LEVEL, or CONTACT ME on the last level', () => {
-    const next = nextLevel(level);
+  test('the end: BACK TO MENU, then NEXT LEVEL to the next stop', () => {
     expect(doc.querySelectorAll('.level-end a').map(a => [normalize(a.text), a.getAttribute('href')])).toEqual([
-      ['BACK TO MENU', '/#menu'], next ? ['NEXT LEVEL', next.path] : ['CONTACT ME', '/#contact'],
+      ['BACK TO MENU', '/#menu'], ['NEXT LEVEL', nextPath(level)],
     ]);
   });
 

@@ -1,8 +1,8 @@
 // The site's one script. It runs once per visit: ClientRouter switches pages without a reload, so the script stays
 // loaded, and its page-by-page work runs on astro:page-load, which fires for the first page and after every switch.
-// It runs START, the trailer's play button, the slide back to the menu, and the sounds with their mute button.
-// Without it, START is a plain link to #menu, the reel plays from its own controls, every page switch is a normal
-// page load, and the site is silent.
+// It runs START, the play buttons of the trailer and the bonus level's clips (one video plays at a time), the slide
+// back to the menu, and the sounds with their mute button. Without it, START is a plain link to #menu, the reel and
+// the clips play from their own controls, every page switch is a normal page load, and the site is silent.
 
 import { CUE_FILE, CUES, hoverAllowed, parseCue, readMuted, writeMuted, type Cue } from './sound-core';
 
@@ -40,13 +40,10 @@ document.addEventListener('click', event => {
   void glideTo(menu.getBoundingClientRect().top + scrollY, 400).then(() => title.focus({ preventScroll: true }));
 }, true);
 
-// The trailer: a big play button over the reel, which plays it inline and steps aside. While the button shows, the
-// reel's own controls are off, as in v2 (they'd show through around it); they come back once it plays. The button also
-// steps aside if the reel starts some other way.
-function setUpTrailer() {
-  const button = document.querySelector<HTMLButtonElement>('button.trailer-play');
-  const video = document.querySelector<HTMLVideoElement>('#reel video');
-  if (!button || !video) return;
+// The players: the trailer's big play button over the reel, and each bonus clip's over its Short. A button plays its
+// video inline and steps aside. While it shows, the video's own controls are off, as in v2 (they'd show through around
+// it); they come back once it plays. The button also steps aside if the video starts some other way.
+function setUpPlayer(button: HTMLButtonElement, video: HTMLVideoElement): void {
   const waiting = (yes: boolean) => {
     button.hidden = !yes;
     video.controls = !yes;
@@ -54,13 +51,25 @@ function setUpTrailer() {
   waiting(video.paused);
   button.addEventListener('click', () => {
     waiting(false);
-    video.focus({ preventScroll: true });   // so a keyboard user lands on the reel's controls, not on the page
+    video.focus({ preventScroll: true });   // so a keyboard user lands on the video's controls, not on the page
     video.play().catch(() => waiting(true));
   });
   video.addEventListener('play', () => waiting(false));
 }
 
-document.addEventListener('astro:page-load', setUpTrailer);
+document.addEventListener('astro:page-load', () => {
+  for (const holder of document.querySelectorAll('#reel, figure.clip')) {
+    const button = holder.querySelector<HTMLButtonElement>('button.trailer-play, button.clip-play');
+    const video = holder.querySelector('video');
+    if (button && video) setUpPlayer(button, video);
+  }
+});
+
+// One video at a time: one starting pauses every other. play doesn't bubble, so this listens in the capture phase.
+// The site's mute is for its sounds only: a video keeps its own sound.
+document.addEventListener('play', event => {
+  for (const video of document.querySelectorAll('video')) if (video !== event.target) video.pause();
+}, true);
 
 // Going back to the menu slides in reverse, as the browser's Back does: BACK TO MENU, CONTACT ME and the top bar's
 // name.

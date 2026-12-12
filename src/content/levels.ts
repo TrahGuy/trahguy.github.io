@@ -1,4 +1,5 @@
 // The menu's three levels: one per project, in the projects' order, each with its own page.
+import { bonus } from './bonus';
 import { projects, type Project } from './projects';
 
 export interface Level {
@@ -26,4 +27,9 @@ export const levels: Level[] = [
 /** The level after this one, or null after the last. */
 export function nextLevel(level: Level): Level | null {
   return levels[level.n] ?? null;   // levels[n] is level n + 1
+}
+
+/** Where NEXT LEVEL goes from this level: the next level's page, or the bonus level after the last. */
+export function nextPath(level: Level): string {
+  return nextLevel(level)?.path ?? bonus.path;
 }

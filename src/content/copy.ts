@@ -4,6 +4,7 @@ export const copy = {
   roleLine: 'Roblox game developer who makes the videos with AI tools',
   proofLine:
     'Three Roblox projects shipped Oct to Dec 2026: a 49-minigame arcade, a steal-and-hatch game built end to end, and an update for a live game.',
+  bonusLine: 'Plus Lamplight Pixels, a pixel-art Shorts channel I run with AI tools.',   // the menu intro's second line
   reelLines: [
     'Narration: my own voice, cloned with ElevenLabs. The reel was cut with AI video tools from my own gameplay footage.',
     'The Office Mayhem shots show the live game my update shipped in.',

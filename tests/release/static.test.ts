@@ -63,7 +63,7 @@ test('without script, every way forward is a plain link, and script-only buttons
   expect(loadPage('/').querySelector('a[data-start]')!.getAttribute('href')).toBe('#menu');
   for (const f of distHtmlFiles()) {
     const doc = parse(read(f));
-    for (const b of doc.querySelectorAll('button[data-mute], button.trailer-play')) expect([f, b.hasAttribute('hidden')]).toEqual([f, true]);
+    for (const b of doc.querySelectorAll('button[data-mute], button.trailer-play, button.clip-play')) expect([f, b.hasAttribute('hidden')]).toEqual([f, true]);
     for (const a of doc.querySelectorAll('a[data-cue]')) expect(a.getAttribute('href'), f).toBeTruthy();
   }
 });
@@ -72,7 +72,7 @@ test('BACK TO MENU plays the back blip on every page that shows it', () => {   /
   const backs = distHtmlFiles().flatMap(f => parse(read(f)).querySelectorAll('a')
     .filter(a => a.text.trim() === copy.level.back)
     .map(a => [f, a.getAttribute('data-cue') ?? null]));
-  expect(backs.length, 'BACK TO MENU links: the three levels and the 404').toBe(4);
+  expect(backs.length, 'BACK TO MENU links: the three levels, the bonus level and the 404').toBe(5);
   expect(backs.filter(([, cue]) => cue !== 'back')).toEqual([]);
 });
 

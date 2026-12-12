@@ -202,3 +202,21 @@ test('the trailer button plays the reel inline and gets out of the way', async (
     await close();
   }
 });
+
+// The reel's frame clips anything drawn outside it, so a ring drawn outside the button's edge would not show.
+test("the trailer button's focus rings sit inside its edge, where the frame doesn't clip them", async () => {
+  const { page, close } = await open('/', { width: 1280, height: 800 });
+  try {
+    await page.focus('button.trailer-play');
+    const ring = await page.evaluate(() => {
+      const b = document.querySelector('button.trailer-play')!, c = getComputedStyle(b);
+      return { shows: b.matches(':focus-visible'), outerEdge: parseFloat(c.outlineOffset) + parseFloat(c.outlineWidth),
+        halo: c.boxShadow };
+    });
+    expect(ring.shows, 'the focus ring shows').toBe(true);
+    expect(ring.outerEdge, "the ink ring's outer edge, measured out from the button's edge").toBeLessThanOrEqual(0);
+    expect(ring.halo, 'the white ring is drawn inside').toContain('inset');
+  } finally {
+    await close();
+  }
+});
