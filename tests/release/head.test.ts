@@ -51,7 +51,7 @@ const pages = [
     path: '/ai-videos/',
     title: 'Claude Code Videos · Michael Romero (Maykel)',
     ogTitle: 'Bonus level 2: Claude Code Videos',
-    description: 'Videos I make by directing Claude Code: an animated comedy series, story Shorts from my YouTube channel, and Blender stage tests.',
+    description: 'Videos I make by directing Claude Code: an animated comedy series, story Shorts from my YouTube channel, and 3D stage tests.',
     ogImage: '/og/ai-videos.jpg',
     ogImageAlt: videos.ogImageAlt,
   },

@@ -3,6 +3,7 @@
 // plays and says so; and the page holds on a phone and on a direct visit.
 // "Guard" marks a check the site already passed when it was written: each was proven once with a deliberate break.
 import type { Page } from 'puppeteer-core';
+import { bonus } from '../../src/content/bonus';
 import { videos } from '../../src/content/videos';
 import { disconnect, open } from './helpers';
 
@@ -23,7 +24,7 @@ const until = (page: Page, selector: string, state: 'playing' | 'paused', ms = 2
   .then(() => true, () => false);
 
 // Guard. Motion off, so every panel is read at rest, at its full size.
-test('at 375 px the clips sit 2 per row and nothing is wider than the screen', async () => {
+test('at 375 px the clips sit 2 per row, each format tag stays on one line, and nothing is wider than the screen', async () => {
   const { page, close } = await open(videos.path, { width: 375, height: 667, reducedMotion: true });
   try {
     const { rows, parts, scrollWidth, innerWidth } = await page.evaluate(() => ({
@@ -32,10 +33,10 @@ test('at 375 px the clips sit 2 per row and nothing is wider than the screen', a
         const r = f.getBoundingClientRect();
         return { top: Math.round(r.top + scrollY), left: Math.round(r.left) };
       })),
-      // The parts with the longest words: the head, the steps, each series' heading and lines, the clip cards, the
-      // tools line and the level's end. `spills` is words running past their own part's edge.
+      // The parts with the longest words: the head, the steps, each series' heading and lines, the clip cards and their
+      // format tags, and the level's end. `spills` is words running past their own part's edge.
       parts: [...document.querySelectorAll('.project-head > *, .write-up p, .process li, .series, .series h2, .series .lines p, '
-        + 'figure.clip, figure.clip figcaption > *, .series > .btn, .tools, .tools span, .level-end a')].map(e => {
+        + 'figure.clip, figure.clip .format, figure.clip figcaption > *, .series > .btn, .level-end a')].map(e => {
         const r = e.getBoundingClientRect();
         return { what: `${e.tagName.toLowerCase()}.${e.className} "${e.textContent!.trim().slice(0, 24)}"`, left: r.left, right: r.right,
           spills: e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1 };
@@ -52,9 +53,32 @@ test('at 375 px the clips sit 2 per row and nothing is wider than the screen', a
     expect(scrollWidth, 'nothing wider than the screen').toBeLessThanOrEqual(innerWidth);
     expect(parts.length, 'the parts read').toBeGreaterThan(50);
     expect(parts.filter(p => p.left < 0 || p.right > innerWidth || p.spills), 'parts past the screen, or words past their part').toEqual([]);
+    // Each format tag on one line, as each line box has its own top: STAY ONE YEAR took two here until 12-21.
+    const tags = await page.evaluate(() => [...document.querySelectorAll('figure.clip .format')].map(e => {
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      return [e.textContent!.trim(), new Set([...range.getClientRects()].map(r => Math.round(r.top))).size];
+    }));
+    expect(tags.filter(([, lines]) => lines !== 1), 'format tags on more than one line').toEqual([]);
+    expect(tags).toHaveLength(6);
   } finally {
     await close();
   }
+});
+
+// The count is a plain ink tag: a green dot marks a status, and the Lamplight Pixels page keeps the dot on its own.
+test('the count tag carries no dot, and the Lamplight Pixels status keeps its dot', async () => {
+  const before = async (path: string, selector: string) => {
+    const { page, close } = await open(path, { width: 1280, height: 800 });
+    try {
+      return await page.$eval(selector, e => [e.textContent!.trim(), getComputedStyle(e, '::before').content]);
+    } finally {
+      await close();
+    }
+  };
+  expect(await before(videos.path, '#ai-videos .project-head .count'), 'the count').toEqual([videos.count, 'none']);
+  const [status, dot] = await before(bonus.path, '.project-head .status');
+  expect([status, dot.includes('●')], 'the Lamplight Pixels status').toEqual([bonus.status, true]);
 });
 
 // Guard.
@@ -163,7 +187,7 @@ test.each([['BACK TO MENU', '#menu'], ['CONTACT ME', '#contact']])(
   'a direct visit shows the head card and the first poster, and %s leads where it says', async (label, place) => {
     const { page, requests, errors, close } = await open(videos.path, { width: 375, height: 667 });
     try {
-      const head = await page.evaluate(() => ['.level-badge', 'h1', '.project-head .status'].map(s => {
+      const head = await page.evaluate(() => ['.level-badge', 'h1', '.project-head .count'].map(s => {
         const e = document.querySelector(`#ai-videos ${s}`)!;
         return [e.textContent!.trim(), window.__look.visible(e)];
       }));

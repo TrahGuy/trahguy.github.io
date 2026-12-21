@@ -80,7 +80,7 @@ test('the reel waits for a tap and loads nothing before it', () => {
 });
 
 test('the reel caption discloses the cloned voice and the AI edit', () => {
-  expect(normalize(doc.querySelector('figure#reel figcaption')!.text)).toBe('Narration: my own voice, cloned with ElevenLabs. The reel was cut with AI video tools from my own gameplay footage. The Office Mayhem shots show the live game my update shipped in.');
+  expect(normalize(doc.querySelector('figure#reel figcaption')!.text)).toBe('Narration: my own voice, cloned with AI. The reel was cut with AI video tools from my own gameplay footage. The Office Mayhem shots show the live game my update shipped in.');
 });
 
 test('the menu tiles: three levels in order, each a link to its page with its badge, words, status and ENTER', () => {

@@ -12,8 +12,8 @@ test('the bonus level: its address, labels and dates, as the design words them',
 test('the write-up: four paragraphs of 100 to 200 words, and the description is its first sentence', () => {
   expect(bonus.writeUp).toEqual([
     'Lamplight Pixels is my pixel-art Shorts channel on YouTube and Facebook: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
-    'I run it like a showrunner: I set the formats and the look, AI agents in OpenMontage write and render each Short to my briefs, and I approve every cut and post it.',
-    'The pixel art is drawn in code. The voices come from ElevenLabs, and the music is synthesized in code or licensed from Pixabay.',
+    'I run it like a showrunner: I set the formats and the look, AI agents write and render each Short to my briefs, and I approve every cut and post it.',
+    'The pixel art is drawn in code. The voices are AI-generated, and the music is synthesized in code or licensed from Pixabay.',
     "Here are four of the most-watched, one from each format: a year at a pool where it's always 3 AM, one log read two ways, a greenhouse with no heater, and an ice cream truck at sunset.",
   ]);
   const words = bonus.writeUp.join(' ').split(/\s+/).length;

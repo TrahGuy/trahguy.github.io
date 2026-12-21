@@ -4,20 +4,20 @@ import { videos } from '../../src/content/videos';
 
 const clips = videos.series.flatMap(s => s.clips);
 
-test("the page's own words: its address, badge, title, counts, tools line and labels, as the design words them", () => {
-  const { path, badge, title, count, tileLine, ogTitle, description, tools, labels } = videos;
-  expect({ path, badge, title, count, tileLine, ogTitle, description, tools, labels }).toEqual({
+test("the page's own words: its address, badge, title, counts and labels, as the design words them, and no tools line", () => {
+  const { path, badge, title, count, tileLine, ogTitle, description, labels } = videos;
+  expect({ path, badge, title, count, tileLine, ogTitle, description, labels }).toEqual({
     path: '/ai-videos/',
     badge: 'BONUS LEVEL 2',
     title: 'Claude Code Videos',
     count: '8 videos · 3 series',
     tileLine: '8 videos · 3 series · made with Claude Code',
     ogTitle: 'Bonus level 2: Claude Code Videos',
-    description: 'Videos I make by directing Claude Code: an animated comedy series, story Shorts from my YouTube channel, and Blender stage tests.',
-    tools: 'Claude Code · OpenMontage · ElevenLabs · Blender · ffmpeg · CapCut',
+    description: 'Videos I make by directing Claude Code: an animated comedy series, story Shorts from my YouTube channel, and 3D stage tests.',
     labels: { watch: 'WATCH', views: 'views', silent: 'NO SOUND' },
   });
   expect(videos.description.length).toBeLessThanOrEqual(160);   // a link preview shows no more
+  expect('tools' in videos, 'the tools line came off the page on 12-21').toBe(false);
 });
 
 test("the write-up and the six steps, each his or the AI's", () => {
@@ -26,7 +26,7 @@ test("the write-up and the six steps, each his or the AI's", () => {
   }).toEqual({
     writeUp: [
       "I make videos by directing Claude Code. I write the brief and set the look, it writes and runs the code that draws, animates and assembles each video, and I check every cut and send it back until it's right.",
-      'Here are eight videos from three kinds of work: an animated comedy series, story Shorts from my YouTube channel, and my first Blender stage tests.',
+      'Here are eight videos from three kinds of work: an animated comedy series, story Shorts from my YouTube channel, and my first 3D stage tests.',
     ],
     heading: 'HOW A VIDEO GETS MADE',
     steps: [
@@ -52,14 +52,14 @@ test('three series in order, with their tags, titles and lines', () => {
     {
       id: 'lamplight-pixels', tag: 'STORY SHORTS', title: 'Lamplight Pixels',
       lines: [
-        'My pixel-art Shorts channel on YouTube: 28 Shorts since Nov 2026. AI agents write and render each Short to my briefs. The pixel art is drawn in code and the voices come from ElevenLabs. I set the formats and the look and approve every cut.',
+        'My pixel-art Shorts channel on YouTube: 28 Shorts since Nov 2026. AI agents write and render each Short to my briefs. The pixel art is drawn in code and the voices are AI-generated. I set the formats and the look and approve every cut.',
       ],
     },
     {
-      id: 'blender-stage', tag: 'BLENDER STAGE TESTS', title: null,
+      id: 'stage-tests', tag: '3D STAGE TESTS', title: null,
       lines: [
-        'My Blender work is new: these two short tests are from Dec 2026. They show drawn character cards standing on a 3D stage, for an animated story series in progress.',
-        'Claude Code wrote the Blender Python that builds the stage, the light and the cast shadows, places the cards and renders the frames (Blender 5.2, EEVEE). I chose the look, compared the stills against the style reference and approved the final cut.',
+        'My 3D work is new: these two short tests are from Dec 2026. They show drawn character cards standing on a 3D stage, for an animated story series in progress.',
+        'Claude Code wrote the scripts that build the stage, the light and the cast shadows, place the cards and render the frames. I chose the look, compared the stills against the style reference and approved the final cut.',
       ],
     },
   ]);

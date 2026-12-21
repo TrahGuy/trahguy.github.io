@@ -5,7 +5,7 @@
 import { asClip, bonus, type Step } from './bonus';
 import type { Clip } from './clip';
 
-export type SeriesId = 'pick-a-blip' | 'lamplight-pixels' | 'blender-stage';
+export type SeriesId = 'pick-a-blip' | 'lamplight-pixels' | 'stage-tests';
 
 export interface Series {
   id: SeriesId;
@@ -18,7 +18,7 @@ export interface Series {
 
 const writeUp = [
   "I make videos by directing Claude Code. I write the brief and set the look, it writes and runs the code that draws, animates and assembles each video, and I check every cut and send it back until it's right.",
-  'Here are eight videos from three kinds of work: an animated comedy series, story Shorts from my YouTube channel, and my first Blender stage tests.',
+  'Here are eight videos from three kinds of work: an animated comedy series, story Shorts from my YouTube channel, and my first 3D stage tests.',
 ] as const;
 
 const steps: Step[] = [   // in order, each his or the AI's
@@ -58,17 +58,17 @@ const series: Series[] = [
     tag: 'STORY SHORTS',
     title: 'Lamplight Pixels',
     lines: [
-      'My pixel-art Shorts channel on YouTube: 28 Shorts since Nov 2026. AI agents write and render each Short to my briefs. The pixel art is drawn in code and the voices come from ElevenLabs. I set the formats and the look and approve every cut.',
+      'My pixel-art Shorts channel on YouTube: 28 Shorts since Nov 2026. AI agents write and render each Short to my briefs. The pixel art is drawn in code and the voices are AI-generated. I set the formats and the look and approve every cut.',
     ],
     clips: ['the-pool', 'greenhouse'].map(slug => asClip(bonus.shorts.find(s => s.slug === slug)!)),   // the files already on the site
     more: { label: 'SEE ALL FOUR', href: bonus.path },
   },
   {
-    id: 'blender-stage',
-    tag: 'BLENDER STAGE TESTS',
+    id: 'stage-tests',
+    tag: '3D STAGE TESTS',
     lines: [
-      'My Blender work is new: these two short tests are from Dec 2026. They show drawn character cards standing on a 3D stage, for an animated story series in progress.',
-      'Claude Code wrote the Blender Python that builds the stage, the light and the cast shadows, places the cards and renders the frames (Blender 5.2, EEVEE). I chose the look, compared the stills against the style reference and approved the final cut.',
+      'My 3D work is new: these two short tests are from Dec 2026. They show drawn character cards standing on a 3D stage, for an animated story series in progress.',
+      'Claude Code wrote the scripts that build the stage, the light and the cast shadows, place the cards and render the frames. I chose the look, compared the stills against the style reference and approved the final cut.',
     ],
     clips: [   // rendered at 24 frames a second, with no sound in the files
       titled({ slug: 'stage-street', title: 'Street scene', seconds: 5, silent: true, fps: 24 }),
@@ -85,11 +85,10 @@ export const videos = {
   tileLine: '8 videos · 3 series · made with Claude Code',   // the menu tile's line
   ogTitle: 'Bonus level 2: Claude Code Videos',               // the link preview's title
   // The page's meta description, a sentence of its own: 160 characters or less, as a link preview shows no more.
-  description: 'Videos I make by directing Claude Code: an animated comedy series, story Shorts from my YouTube channel, and Blender stage tests.',
+  description: 'Videos I make by directing Claude Code: an animated comedy series, story Shorts from my YouTube channel, and 3D stage tests.',
   writeUp,
   process: { heading: 'HOW A VIDEO GETS MADE', steps },
   series,
-  tools: 'Claude Code · OpenMontage · ElevenLabs · Blender · ffmpeg · CapCut',   // only what the shown videos used
   // A clip's play button: WATCH · m:ss; its count: 1.4K views; and the word on a clip whose file has no sound.
   labels: { watch: 'WATCH', views: 'views', silent: 'NO SOUND' },
   // The pictures' alt texts, signed off with the four frames (21 Dec 2026): the menu strip's, then the link preview's.

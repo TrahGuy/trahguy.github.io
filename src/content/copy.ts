@@ -6,7 +6,7 @@ export const copy = {
     'Three Roblox projects shipped Oct to Dec 2026: a 49-minigame arcade, a steal-and-hatch game built end to end, and an update for a live game.',
   bonusLine: 'Plus two bonus levels: videos I make with Claude Code, and Lamplight Pixels, my pixel-art Shorts channel.',   // the menu intro's second line
   reelLines: [
-    'Narration: my own voice, cloned with ElevenLabs. The reel was cut with AI video tools from my own gameplay footage.',
+    'Narration: my own voice, cloned with AI. The reel was cut with AI video tools from my own gameplay footage.',
     'The Office Mayhem shots show the live game my update shipped in.',
   ],
   title: {

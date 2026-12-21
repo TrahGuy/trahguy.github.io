@@ -2,7 +2,6 @@ import type { HTMLElement } from 'node-html-parser';
 import { bonus } from '../../src/content/bonus';
 import { clipName, lengthLabel } from '../../src/content/clip';
 import { videos } from '../../src/content/videos';
-import { dotParts } from '../../src/lib/format';
 import { loadPage, normalize, resolveDist } from './helpers';
 
 let doc: HTMLElement;
@@ -11,11 +10,12 @@ beforeAll(() => { doc = loadPage(videos.path); });
 const text = (el: HTMLElement | null) => (el ? normalize(el.text) : null);
 const clips = videos.series.flatMap(s => s.clips);
 
-test('one card: BONUS LEVEL 2, the title as the one outlined h1, and the count', () => {
+test('one card: BONUS LEVEL 2, the title as the one outlined h1, and the count on a plain tag', () => {
   expect(doc.querySelectorAll('article.project').map(c => c.id)).toEqual(['ai-videos']);
   expect(text(doc.querySelector('.level-badge'))).toBe('BONUS LEVEL 2');
   expect(doc.querySelectorAll('h1').map(h => [normalize(h.text), h.classList.contains('halo')])).toEqual([['Claude Code Videos', true]]);
-  expect(text(doc.querySelector('article.project .project-head .status'))).toBe('8 videos · 3 series');
+  expect(text(doc.querySelector('article.project .project-head .count'))).toBe('8 videos · 3 series');
+  expect(doc.querySelectorAll('article.project .project-head .status'), 'no status tag: its green dot means live').toHaveLength(0);
 });
 
 test("the write-up's two paragraphs and the six steps, each tagged ME or AI", () => {
@@ -71,9 +71,8 @@ test('the page ends with BACK TO MENU and CONTACT ME, and has no NEXT LEVEL', ()
   expect(doc.querySelectorAll('a').map(a => normalize(a.text))).not.toContain('NEXT LEVEL');
 });
 
-test('the tools line, word for word, breaking only between tools', () => {
-  expect(text(doc.querySelector('article.project .tools'))).toBe('Claude Code · OpenMontage · ElevenLabs · Blender · ffmpeg · CapCut');
-  expect(doc.querySelectorAll('article.project .tools span').map(s => normalize(s.text))).toEqual(dotParts(videos.tools));
+test('no tools line: it came off the page on 12-21', () => {
+  expect(doc.querySelectorAll('article.project .tools')).toHaveLength(0);
 });
 
 test('the page links nowhere outside the site', () => {

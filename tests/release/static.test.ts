@@ -114,3 +114,12 @@ test('every video on every page has a width and a height, so nothing shifts whil
   }
   expect(videos).toBeGreaterThan(0);   // the reel, at least: the check must see what it guards
 });
+
+// Maykel keeps every tool but Claude Code off the site (12-21): no built page, script or stylesheet names one, in any
+// letter case, whether in its words, ids, classes, alt texts or comments. The resume PDF is outside this rule for now.
+test('no built page, script or stylesheet names OpenMontage, ElevenLabs, Blender, EEVEE, ffmpeg or CapCut', () => {
+  const built = ['dist/**/*.html', 'dist/**/*.js', 'dist/**/*.css'].flatMap(p => files(p));
+  expect(built.filter(f => f.endsWith('.html')).length, 'built pages').toBeGreaterThanOrEqual(7);
+  expect(built.flatMap(f => (read(f).match(/openmontage|elevenlabs|blender|eevee|ffmpeg|capcut/gi) ?? []).map(m => `${f}: ${m}`)))
+    .toEqual([]);
+});

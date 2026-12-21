@@ -198,13 +198,13 @@ a:hover { text-decoration-thickness: 0.16em; }
 }
 
 /* An ink pill with white words, for short labels on the sky: a level page's dates, status and visits, and a bonus
-   level's count or tools. */
+   level's stats or count. */
 .tag,
 .project .when,
 .project .status,
 .project .visits,
 .project .stats,
-.project .tools {
+.project .count {
   display: inline-block;
   margin: 0;
   padding: 0.2em 0.8em;
@@ -688,8 +688,7 @@ main > section {
 /* A "·" line breaks only between its parts. A part too long for the line on its own still wraps inside itself. */
 .tile .line span,
 #player .player-line span,
-.project .stats span,
-.project .tools span { display: inline-block; }
+.project .stats span { display: inline-block; }
 
 .tile .enter { margin: auto 1.1rem 1.4rem; }
 
@@ -1085,14 +1084,14 @@ main > .page-head { padding-block: clamp(1.5rem, 5vw, 3rem) 0; }
 /* Bonus level 2, Claude Code Videos. Its head, write-up and process strip are the first bonus level's. Then come its
    series, each on a panel: the kind of work on an ink tag, the series' name in display capitals, what it is and who
    did what, its clips (the first bonus level's cards, with a one-line pitch or NO SOUND where a clip has one) and a
-   button to the rest of the series. Last, the tools on an ink tag: six of them, so its corners are a box's, and
-   the words stay inside it where the line wraps. */
+   button to the rest of the series. A series panel makes its cards narrower than the first bonus level's, so their
+   format tags are a size smaller there: at 375 px, STAY ONE YEAR stays on one line. */
 .project .series { margin-top: 1.5rem; padding: clamp(0.75rem, 3vw, 1.5rem); }
 .series .kind { margin-bottom: 0.6rem; font-size: 0.85rem; }
+.series .clip .format { padding-inline: 0.6em; font-size: 0.8rem; }
 .series .lines > :last-child { margin-bottom: 0; }
 .project .series .clips { margin-top: 1rem; }
 .series > .btn { margin-top: 1rem; }
-.project .tools { margin-top: 1.5rem; padding: 0.5em 0.9em; border-radius: 1rem; }
 
 /* Social media: the head's tags jump to each platform, and each platform's row, and the task list, sits on a panel
    (a panel family sets its own padding, as the menu's and the level's do). */
