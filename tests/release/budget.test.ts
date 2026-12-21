@@ -49,8 +49,14 @@ test('the budget counts scripts: the home page includes the router', () => {
   expect(pageWeight('dist/index.html').counted.some(u => u.endsWith('.js'))).toBe(true);
 });
 
-test('the budget counts what it should: the home page includes the reel poster', () => {
-  expect(pageWeight('dist/index.html').counted).toContain('/reel/reel-poster.webp');
+test("the budget counts what it should: a bonus level includes its clips' posters", () => {
+  expect(pageWeight('dist/lamplight-pixels/index.html').counted).toContain('/shorts/the-pool.webp');
+});
+
+test("the home's first download holds its opening picture and no game font (22 Dec 2026: no new font files)", () => {
+  const { counted } = pageWeight('dist/index.html');
+  expect(counted).toContain('/home/sunset.webp');
+  expect(counted.filter(u => /\.(ttf|otf|woff2?)$/i.test(u))).toEqual([]);
 });
 
 test(`every page's first download is ${LIMIT.toLocaleString('en-US')} bytes or less`, () => {
@@ -73,6 +79,6 @@ test('jsImports reads static imports only', () => {
     .toEqual(['./chunk.Ab1.js', './side.js']);
 });
 
-test('the budget counts the game fonts: the home page includes both font files', () => {
-  expect(pageWeight('dist/index.html').counted.filter(u => /\.(ttf|otf|woff2?)$/i.test(u))).toHaveLength(2);
+test('the budget counts the game fonts: a level page includes both font files', () => {
+  expect(pageWeight('dist/game-development/steal-a-sprout/index.html').counted.filter(u => /\.(ttf|otf|woff2?)$/i.test(u))).toHaveLength(2);
 });

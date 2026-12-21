@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import sharp from 'sharp';
 import { bonus } from '../../src/content/bonus';
+import { clips } from '../../src/content/home';
 import { projects, type Media } from '../../src/content/projects';
 import { videos as bonus2 } from '../../src/content/videos';
 import { CUE_FILE, CUES } from '../../src/scripts/sound-core';
@@ -123,6 +124,27 @@ test('each new poster is a 540 × 960 WebP of 36,000 B or less, and each new mas
     expect(statSync(f).size, f).toBeLessThanOrEqual(36_000);
     expect(await dims(`src/og-source/ai-videos/${c.slug}.png`), c.slug).toEqual([1080, 1920]);
   }
+});
+
+// The home's own clip and pictures (22 Dec 2026): the top Pick a Blip Short as he uploaded it, its poster, and two
+// pixel-art stills, each kept pixel for pixel.
+test("the home's new clip: the top Pick a Blip Short, a 9:16 faststart H.264 MP4 with sound, as long as its label says", () => {
+  const f = 'public/shorts/blip-fake-door.mp4', p = ffprobe(f), atoms = topLevelAtoms(f);
+  expect(statSync(f).size).toBeLessThanOrEqual(10_000_000);
+  expect([p.width / p.height, p.vcodec, p.acodec]).toEqual([9 / 16, 'h264', 'aac']);
+  expect(p.duration).toBeGreaterThan(clips.door.seconds - 0.1);
+  expect(p.duration).toBeLessThan(clips.door.seconds + 1);
+  expect(atoms.indexOf('moov')).toBeGreaterThanOrEqual(0);
+  expect(atoms.indexOf('moov')).toBeLessThan(atoms.indexOf('mdat'));
+});
+
+test("its poster is a 540 × 960 WebP of 36,000 B or less from the full 1080 × 1920 frame; the home's stills are 540 × 960 WebPs", async () => {
+  const poster = 'public/shorts/blip-fake-door.webp';
+  expect([(await sharp(poster).metadata()).format, ...(await dims(poster))]).toEqual(['webp', 540, 960]);
+  expect(statSync(poster).size).toBeLessThanOrEqual(36_000);
+  expect(await dims('src/og-source/ai-videos/blip-fake-door.png')).toEqual([1080, 1920]);
+  for (const f of ['public/home/sunset.webp', 'public/home/sunset-phone.webp', 'public/home/pool.webp'])
+    expect([(await sharp(f).metadata()).format, ...(await dims(f))], f).toEqual(['webp', 540, 960]);
 });
 
 test('the second strip: four frames side by side, at most 1600 px wide, and its alt texts say what they show', async () => {

@@ -58,9 +58,12 @@ test('a page loads 30,000 B of script or less', () => {
   }
 });
 
-// Guard: START was a plain link to #menu, and both script-only buttons were hidden, before any script.
+// Guard: before any script, every way forward was a plain link and every script-only button was hidden. On the home
+// (22 Dec 2026) each clip link opens its clip's file, which the script turns into the player.
 test('without script, every way forward is a plain link, and script-only buttons stay hidden', () => {   // Review Focus 4
-  expect(loadPage('/').querySelector('a[data-start]')!.getAttribute('href')).toBe('#menu');
+  const clipLinks = loadPage('/').querySelectorAll('a[data-clip]');
+  expect(clipLinks.length).toBeGreaterThanOrEqual(8);
+  for (const a of clipLinks) expect(resolveDist(a.getAttribute('href') ?? ''), a.getAttribute('data-clip') ?? '').not.toBeNull();
   for (const f of distHtmlFiles()) {
     const doc = parse(read(f));
     for (const b of doc.querySelectorAll('button[data-mute], button.trailer-play, button.clip-play')) expect([f, b.hasAttribute('hidden')]).toEqual([f, true]);

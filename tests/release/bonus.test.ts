@@ -57,7 +57,7 @@ test("each clip's play button: hidden until the script shows it, with the click 
 test('the stats line, then BACK TO MENU and NEXT LEVEL, and never the reel', () => {
   expect(normalize(doc.querySelector('article.project .stats')!.text)).toBe(bonus.stats);
   expect(doc.querySelectorAll('.level-end a').map(a => [normalize(a.text), a.getAttribute('href')]))
-    .toEqual([['BACK TO MENU', '/#menu'], ['NEXT LEVEL', '/ai-videos/']]);
+    .toEqual([['BACK TO MENU', '/#games'], ['NEXT LEVEL', '/ai-videos/']]);
   expect(doc.toString()).not.toContain('/reel/');
 });
 

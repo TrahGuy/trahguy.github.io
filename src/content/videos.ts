@@ -1,6 +1,6 @@
 // Bonus level 2, Claude Code Videos: the videos Maykel makes by directing Claude Code. Every word, series and clip that
 // its page and its menu tile show, typed once. Where each number comes from: a clip's length is its file's, in whole
-// seconds; "15 episodes are approved" counts the series' approved episodes on 21 Dec 2026; the two Lamplight Pixels
+// seconds; Pick a Blip's views are YouTube Studio's for the channel, 23 Nov to 20 Dec 2026; the two Lamplight Pixels
 // clips, with their views and the dated stat, are bonus.ts's own Shorts, read from there and never typed twice.
 import { asClip, bonus, type Step } from './bonus';
 import type { Clip } from './clip';
@@ -40,7 +40,7 @@ const series: Series[] = [
     title: 'Pick a Blip',
     lines: [
       'Short animal comedies for vertical video, with the same four characters in every episode: a fox, an owl, a frog and a snail.',
-      "Claude Code renders each episode in code, with 2.5D puppets, lip sync, captions and timed sound effects. I write the briefs, review every cut and approve the final one. 15 episodes are approved so far; the series isn't posted on a channel yet.",
+      "Claude Code renders each episode in code, with 2.5D puppets, lip sync, captions and timed sound effects. I write the briefs, review the timing of each joke and approve the final cut. Pick a Blip recorded 45.5K YouTube views from November 23 through December 20, 2026. Its most watched Short in that period, Never Paint a Fake Door, drew 28.5K views.",
     ],
     clips: [   // two formats and one warm story, on four different sets; the second has all four voices
       titled({ slug: 'blip-freeze-dance', tag: 'PUZZLE', title: 'Freeze Dance Detective', seconds: 11,

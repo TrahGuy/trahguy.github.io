@@ -67,7 +67,7 @@ test('SEE ALL FOUR leads to the Lamplight Pixels page, and it is the only link i
 
 test('the page ends with BACK TO MENU and CONTACT ME, and has no NEXT LEVEL', () => {
   expect(doc.querySelectorAll('.level-end a').map(a => [normalize(a.text), a.getAttribute('href')]))
-    .toEqual([['BACK TO MENU', '/#menu'], ['CONTACT ME', '/#contact']]);
+    .toEqual([['BACK TO MENU', '/#games'], ['CONTACT ME', '/#contact']]);
   expect(doc.querySelectorAll('a').map(a => normalize(a.text))).not.toContain('NEXT LEVEL');
 });
 

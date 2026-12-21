@@ -158,7 +158,7 @@ test('leaving the page stops a playing clip', async () => {
     await page.click(button('the-pool'));
     expect(await until(page, video('the-pool'), 'playing'), 'the clip plays').toBe(true);
     await page.evaluate(s => { window.__clip = document.querySelector<HTMLVideoElement>(s)!; }, video('the-pool'));
-    await page.click('.level-end a[href="/#menu"]');
+    await page.click('.level-end a[href="/#games"]');
     await page.waitForFunction(() => location.pathname === '/', { timeout: 5000 });
     const stopped = await page.waitForFunction(() => window.__clip!.paused, { timeout: 2000 }).then(() => true, () => false);
     expect(stopped, 'the clip stops').toBe(true);

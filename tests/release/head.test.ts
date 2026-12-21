@@ -6,9 +6,9 @@ import { loadPage, SITE } from './helpers';
 const pages = [
   {
     path: '/',
-    title: 'Michael Romero (Maykel) · Roblox game developer',
-    ogTitle: 'Roblox game developer who makes the videos with AI tools',
-    description: 'Three Roblox projects shipped Oct to Dec 2026: a 49-minigame arcade, a steal-and-hatch game built end to end, and an update for a live game.',
+    title: 'Michael Romero · Short-form video producer',
+    ogTitle: 'Short-form video producer',
+    description: 'Short-form video producer: I run animated series for YouTube Shorts, from the first brief through publishing. Plus three Roblox projects, Oct to Dec 2026.',
     ogImage: '/og/home.jpg',
     ogImageAlt: 'My avatar running off with a stolen sprout pod while a giant brick guardian chases, in Steal a Sprout',
   },

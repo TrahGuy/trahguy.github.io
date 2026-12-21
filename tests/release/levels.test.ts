@@ -51,9 +51,9 @@ describe.each(levels)('level $n page', level => {
     for (const img of [first, ...rest]) expect(img.getAttribute('alt')!.length).toBeGreaterThan(0);
   });
 
-  test('the end: BACK TO MENU, then NEXT LEVEL to the next stop', () => {
+  test("the end: BACK TO MENU to the home's Games section, then NEXT LEVEL to the next stop", () => {
     expect(doc.querySelectorAll('.level-end a').map(a => [normalize(a.text), a.getAttribute('href')])).toEqual([
-      ['BACK TO MENU', '/#menu'], ['NEXT LEVEL', nextPath(level)],
+      ['BACK TO MENU', '/#games'], ['NEXT LEVEL', nextPath(level)],
     ]);
   });
 

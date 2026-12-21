@@ -1,33 +1,171 @@
 ---
+// The home page, in its cinematic look (approved 22 Dec 2026): the opening screen over the ice cream truck's sunset,
+// Pick a Blip's dated results, the selected work, how a series runs, Lamplight Pixels, the Roblox games and the contact.
+// Each clip link opens the page's player; without the script it opens the clip file itself.
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Hud from '../components/Hud.astro';
-import LevelTiles from '../components/LevelTiles.astro';
-import PlayerCard from '../components/PlayerCard.astro';
-import TitleScreen from '../components/TitleScreen.astro';
-import { copy } from '../content/copy';
+import MuteButton from '../components/MuteButton.astro';
+import { lengthLabel } from '../content/clip';
+import { clips, processLine, steps, type HomeClip } from '../content/home';
+import { inputs } from '../content/inputs';
+import { levels } from '../content/levels';
+import { image, widthsFor } from '../lib/images';
+import '../styles/home.css';
+
+/** What a clip link carries for the player: its file, name and credit line, and whether it's the wide reel. */
+const play = (key: keyof typeof clips, c: HomeClip = clips[key]) => ({
+  href: c.src, 'data-clip': key, 'data-name': c.name, 'data-credit': c.credit, 'data-wide': c.width > c.height ? '' : undefined,
+  'data-cue': 'open', 'data-astro-prefetch': 'false',
+});
+const named = (c: HomeClip) => `Play ${c.name} (${lengthLabel(c.seconds)})`;
+const time = (c: HomeClip) => lengthLabel(c.seconds);
 ---
 
 <Base
-  title={`${copy.name} · Roblox game developer`}
-  ogTitle={copy.roleLine}
-  description={copy.proofLine}
+  title="Michael Romero · Short-form video producer"
+  ogTitle="Short-form video producer"
+  description="Short-form video producer: I run animated series for YouTube Shorts, from the first brief through publishing. Plus three Roblox projects, Oct to Dec 2026."
   ogImage="/og/home.jpg"
   ogImageAlt="My avatar running off with a stolen sprout pod while a giant brick guardian chases, in Steal a Sprout"
   home
 >
-  <TitleScreen />
-  {/* The menu hub: the intro, the HUD, the level tiles (the bonus level's last) and the player card. START leads here;
-      its heading can take focus, so the script can move focus to it. */}
-  <section id="menu" class="menu backdrop" aria-labelledby="menu-title">
-    <div class="wrap">
-      <div class="intro panel pop">
-        <h2 id="menu-title" tabindex="-1">{copy.roleLine}</h2>
-        <p>{copy.proofLine}</p>
-        <p>{copy.bonusLine}</p>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 20 20"><path fill="currentColor" d="M4.5 3.3Q4.5 1.6 6 2.5L17 9q1.8 1 0 2L6 17.5q-1.5.9-1.5-.8Z" /></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5.5 18.5 18.5 5.5M5 5.5h13.5V19" fill="none" stroke="currentColor" stroke-width="1.8" /></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.7" /></symbol>
+    <symbol id="i-star" viewBox="0 0 32 32"><path fill="currentColor" d="M14 0h4v8h3v3h3v3h8v4h-8v3h-3v3h-3v8h-4v-8h-3v-3H8v-3H0v-4h8v-3h3V8h3z" /></symbol>
+    <symbol id="i-sun" viewBox="0 0 40 36"><path fill="currentColor" d="M17 2h6v4h6v4h5v4h3v4h2v3H1v-3h2v-4h3v-4h5V6h6zM2 24h36v3H2zm6 6h24v2H8zm7 5h10v1H15z" /></symbol>
+  </svg>
+  <a class="jump" href="#blip">Skip to videos</a>
+
+  <section class="hero" id="top" aria-labelledby="headline">
+    <div class="landscape">
+      {/* A phone shows the picture smaller than its pixels, so it gets a lighter copy; a laptop shows it larger, so it
+          gets every pixel as drawn. */}
+      <picture>
+        <source media="(max-width: 740px)" srcset="/home/sunset-phone.webp" width="540" height="960" />
+        <img src={clips.sunset.still} width="540" height="960" fetchpriority="high" alt={clips.sunset.alt} />
+      </picture>
+    </div>
+    <header class="inner masthead">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-sun" /></svg>Michael Romero</a>
+      <nav aria-label="Main"><a href="#blip">Videos</a><a href="#games">Games</a><a href="#process">Process</a></nav>
+      <a class="reach" href="#contact" aria-label="Contact Michael">Contact <svg aria-hidden="true"><use href="#i-arrow" /></svg></a>
+      <MuteButton plain />
+    </header>
+    <div class="inner stage">
+      <div class="intro">
+        <div class="label role"><i></i>Short-form video producer</div>
+        <h1 id="headline">Michael<br /><em>Romero</em></h1>
+        <p class="lede">I produce animated series for YouTube Shorts. I set the look, direct AI production and review every cut before I publish.</p>
+        <div class="actions">
+          <a class="watch" {...play('sunset')} aria-label="Play Lamplight Pixels: The ice cream truck plays its song at sunset (0:12)"><svg aria-hidden="true"><use href="#i-play" /></svg>Play Lamplight Pixels <span>{time(clips.sunset)}</span></a>
+          <a class="down" href="#work" aria-label="Selected work">Selected work<svg aria-hidden="true"><use href="#i-down" /></svg></a>
+        </div>
+        <aside class="proof" aria-label="Pick a Blip result">
+          <a class="proofplay" {...play('door')} aria-label="Play Never Paint a Fake Door, the top Pick a Blip Short (0:09)"><img src={clips.door.still} width="540" height="960" alt={clips.door.alt} /><svg aria-hidden="true"><use href="#i-play" /></svg></a>
+          <a class="result" href="#blip"><span class="minor">Pick a Blip &nbsp; / &nbsp; YouTube</span>{' '}<b>45.5K channel views</b>{' '}<small>Nov 23 – Dec 20, 2026</small><svg aria-hidden="true"><use href="#i-down" /></svg></a>
+        </aside>
       </div>
-      <Hud />
-      <LevelTiles />
-      <PlayerCard />
     </div>
   </section>
+
+  <section class="inner spotlight" id="blip" aria-labelledby="blip-title">
+    <div class="caseCopy">
+      <div class="label"><svg aria-hidden="true"><use href="#i-star" /></svg>Series spotlight &nbsp; / &nbsp; YouTube Shorts</div>
+      <h2 id="blip-title">Pick a <em>Blip</em></h2>
+      <p>A fox paints a fake door on a brick wall and waits for his friend to walk into it. The prank drew 28.5K views in 28 days, making it my top Short for that period.</p>
+      <p>I write the briefs and direct Claude Code to animate the same cast across episodes. I review the timing of the jokes, voices and sound effects before I approve each cut.</p>
+      <div class="stats">
+        <div><strong>45.5K</strong>{' '}<span>Channel views</span></div>
+        <div><strong>28.5K</strong>{' '}<span>Top Short views</span></div>
+        <div><strong>59.8%</strong>{' '}<span>Stayed to watch, all Shorts</span></div>
+      </div>
+      <div class="source">All three from YouTube Studio, Nov 23 – Dec 20, 2026.<br />“Stayed to watch” is the share of Shorts views that weren’t swiped away. It isn’t a completion rate.</div>
+    </div>
+    <div class="pair">
+      {(['door', 'blip'] as const).map(key => (
+        <a class="shot" {...play(key)} aria-label={named(clips[key])}>
+          <span class="poster"><img src={clips[key].still} width="540" height="960" loading="lazy" alt={clips[key].alt} /><span class="time"><svg aria-hidden="true"><use href="#i-play" /></svg>{time(clips[key])}</span></span>{' '}<span class="name">{clips[key].name}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="inner work" id="work" aria-labelledby="work-title">
+    <div class="sectionTop"><h2 id="work-title">Selected <em>work</em></h2><a class="textlink" href="/ai-videos/" data-cue="glide">All videos <svg aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+    <div class="shots">
+      {([['greenhouse', 'Lamplight Pixels', 'Cozy build'], ['slice', 'Pick a Blip', 'Gag'], ['street', '3D stage tests', 'No sound']] as const).map(([key, series, kind]) => (
+        <a class="shot" {...play(key)} aria-label={named(clips[key])}>
+          <span class="poster"><img src={clips[key].still} width="540" height="960" loading="lazy" alt={clips[key].alt} class:list={{ pixel: key === 'greenhouse' }} /><span class="time"><svg aria-hidden="true"><use href="#i-play" /></svg>{time(clips[key])}</span></span>{' '}<span class="minor">{series} &nbsp; / &nbsp; {kind}</span>{' '}<span class="name">{clips[key].name}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="inner how" id="process" aria-labelledby="process-title">
+    <div class="label"><svg aria-hidden="true"><use href="#i-star" /></svg>Process</div>
+    <h2 id="process-title">How I run a <em>series</em></h2>
+    <p>{processLine}</p>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li><b aria-hidden="true">{i + 1}</b><span class="what">{s.label}</span><span class:list={['who', s.who === 'ME' ? 'me' : 'ai']}>{s.who}</span></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="inner case" id="lamplight" aria-labelledby="lamplight-title">
+    <div class="caseCopy">
+      <div class="label"><svg aria-hidden="true"><use href="#i-star" /></svg>Story Shorts &nbsp; / &nbsp; YouTube and Facebook</div>
+      <h2 id="lamplight-title">Lamplight <em>Pixels</em></h2>
+      <p>What if you spent a year at a swimming pool where it’s always 3 AM? That’s the premise of <em>The Pool</em>, one of 28 Shorts I published on my channel by December 12, 2026.</p>
+      <p>I set the format and visual style. AI agents write and render each Short from my brief. I review the cuts, request changes, publish the final version and track how viewers respond.</p>
+      <div class="stats">
+        <div><strong>1.4K</strong>{' '}<span>Views on <em>The Pool</em><br />Dec 12, 2026</span></div>
+        <div><strong>68.5%</strong>{' '}<span>Stayed to watch <em>The Pool</em><br />Nov 2026</span></div>
+      </div>
+      <a class="textlink" href="/lamplight-pixels/" data-cue="glide">See all four Shorts <svg aria-hidden="true"><use href="#i-arrow" /></svg></a>
+    </div>
+    <a class="pool" {...play('pool')} aria-label="Play Stay One Year: The Pool (1:16)">
+      <img src={clips.pool.still} width="540" height="960" loading="lazy" class="pixel" alt={clips.pool.alt} />
+      <span class="poolName">The Pool</span>{' '}<span class="time"><svg aria-hidden="true"><use href="#i-play" /></svg>{time(clips.pool)}</span>
+    </a>
+  </section>
+
+  <section class="inner games" id="games" aria-labelledby="games-title">
+    <div class="sectionTop"><h2 id="games-title">Roblox <em>games</em></h2><a class="textlink" {...play('reel')}><svg aria-hidden="true"><use href="#i-play" /></svg>Game reel · {time(clips.reel)}</a></div>
+    <div class="shots">
+      {levels.map(l => {
+        const still = l.project.media[0];
+        const src = image(`cards/${l.project.slug}/${still.file}`);
+        return (
+          <a class="shot" href={l.path} data-cue="glide">
+            <span class="poster"><Picture src={src} formats={['avif', 'webp']} widths={widthsFor(Math.min(src.width, 960))}
+              sizes="(min-width: 46.3rem) 30vw, 88vw" alt={still.alt} loading="lazy" /></span>{' '}<span class="minor">{l.tileLine}</span>{' '}<span class="name">{l.tileTitle} <svg aria-hidden="true"><use href="#i-arrow" /></svg></span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <dialog class="viewer" aria-labelledby="clip-name">
+    <div class="player">
+      <div class="playerbar"><h2 id="clip-name"></h2><button type="button" class="close" aria-label="Close video" autofocus>×</button></div>
+      <video playsinline controls preload="none" width="540" height="960" aria-labelledby="clip-name"></video>
+      <p class="credits"></p>
+    </div>
+  </dialog>
+
+  <footer id="contact" slot="footer">
+    <div class="inner">
+      <div class="label"><svg aria-hidden="true"><use href="#i-sun" /></svg>Michael Romero &nbsp; / &nbsp; Philippines</div>
+      <h2>Planning a <em>series?</em></h2>
+      <a class="mail" href={`mailto:${inputs.email}`}>{inputs.email} <svg aria-hidden="true"><use href="#i-arrow" /></svg></a>
+      <div class="links">
+        <a href={inputs.oljProfileUrl}>My OnlineJobs.ph profile <svg aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        <a href="/resume/Michael-Romero-Resume.pdf">Download my resume (PDF) <svg aria-hidden="true"><use href="#i-arrow" /></svg></a>
+      </div>
+      <div class="base"><a href="#top">Back to top ↑</a></div>
+    </div>
+  </footer>
 </Base>

@@ -59,7 +59,7 @@ const connected = () => (browser ??= puppeteer.connect({ browserWSEndpoint: inje
 /** Opens a built page in a fresh browser context, so storage and cache start empty, once its fonts are in. */
 export async function open(
   path: string,
-  opts: { width?: number; height?: number; reducedMotion?: boolean; blockStorage?: boolean } = {},
+  opts: { width?: number; height?: number; reducedMotion?: boolean; blockStorage?: boolean; init?: string } = {},
 ): Promise<Opened> {
   const context = await (await connected()).createBrowserContext();
   const page = await context.newPage();
@@ -70,6 +70,7 @@ export async function open(
   await page.setViewport({ width: opts.width ?? 1280, height: opts.height ?? 800 });
   if (opts.reducedMotion) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   if (opts.blockStorage) await page.evaluateOnNewDocument(BLOCK_STORAGE);
+  if (opts.init) await page.evaluateOnNewDocument(opts.init);   // a test's own probe, set before any page script runs
   await page.evaluateOnNewDocument(LOOK);
   await page.goto(inject('base') + path, { waitUntil: 'load' });
   await page.evaluate(async () => { await document.fonts.ready; });

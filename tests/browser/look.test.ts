@@ -4,12 +4,13 @@ import { inject } from 'vitest';
 import { builtPages, disconnect, open } from './helpers';
 
 const SIZES = [[320, 640], [375, 667], [1280, 800]] as const;
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+// The home has its own cinematic look (22 Dec 2026): the game look's lettering rules hold on every other page.
+const arcadePages = () => builtPages().filter(p => p !== '/');
 
 afterAll(disconnect);
 
 describe.each(SIZES)('at %i × %i', (width, height) => {
-  test.each(builtPages())('%s: outlined lettering is 24 px or more, with an ink outline of 4 px and 0.16 em or more', async path => {
+  test.each(arcadePages())('%s: outlined lettering is 24 px or more, with an ink outline of 4 px and 0.16 em or more', async path => {
     const { page, close } = await open(path, { width, height });
     try {
       const halos = await page.evaluate(() => [...document.querySelectorAll('.halo')]
@@ -19,7 +20,7 @@ describe.each(SIZES)('at %i × %i', (width, height) => {
           return { text: e.textContent!.trim(), size: parseFloat(s.fontSize), stroke: parseFloat(s.webkitTextStrokeWidth),
             order: s.paintOrder, colour: s.webkitTextStrokeColor };
         }));
-      expect(halos.length, 'outlined pieces').toBeGreaterThanOrEqual(path === '/' ? 3 : 1);   // "/": logo, tagline, START
+      expect(halos.length, 'outlined pieces').toBeGreaterThanOrEqual(1);
       for (const h of halos) {
         expect(h.size, h.text).toBeGreaterThanOrEqual(24);
         expect(h.stroke, h.text).toBeGreaterThanOrEqual(Math.max(4, 0.16 * h.size));
@@ -30,7 +31,7 @@ describe.each(SIZES)('at %i × %i', (width, height) => {
     }
   });
 
-  test.each(builtPages())('%s: only outlined lettering sits on a backdrop', async path => {   // Review Focus 1
+  test.each(arcadePages())('%s: only outlined lettering sits on a backdrop', async path => {   // Review Focus 1
     const { page, close } = await open(path, { width, height });
     try {
       const offenders = await page.evaluate(() => {
@@ -67,7 +68,7 @@ test.each(builtPages())('%s: no sideways scroll at 320 px, or at 640 px (1280 px
   }
 });
 
-test.each(builtPages())('%s: words are in capitals exactly where the display font is', async path => {
+test.each(arcadePages())('%s: words are in capitals exactly where the display font is', async path => {
   for (const [width, height] of [[1280, 800], [375, 667]]) {
     const { page, close } = await open(path, { width, height });
     try {
@@ -90,58 +91,6 @@ test.each(builtPages())('%s: words are in capitals exactly where the display fon
   }
 });
 
-test('the title screen fades into the menu: no line where they meet, at 1280 and 375', async () => {
-  for (const [width, height] of [[1280, 800], [375, 667]]) {
-    const { page, close } = await open('/', { width, height, reducedMotion: true });
-    try {
-      // The seam in the middle of the screen; then, from a screenshot, the rows 3 px above it and 3 px below it.
-      const seam = await page.evaluate(() => {
-        const title = document.querySelector('.title-screen')!;
-        scrollTo({ top: title.getBoundingClientRect().bottom + scrollY - innerHeight / 2, behavior: 'instant' });
-        return title.getBoundingClientRect().bottom;
-      });
-      await sleep(100);
-      const png = await page.screenshot({ encoding: 'base64' });
-      // The screenshot is read in a blank tab, so the page under test runs nothing extra.
-      const blank = await page.browserContext().newPage();
-      const step = await blank.evaluate(async (png, above, below) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${png}`;
-        await img.decode();
-        const canvas = new OffscreenCanvas(img.width, img.height);
-        const g = canvas.getContext('2d')!;
-        g.drawImage(img, 0, 0);
-        const [a, b] = [g.getImageData(0, above, img.width, 1).data, g.getImageData(0, below, img.width, 1).data];
-        let worst = 0;
-        for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) worst = Math.max(worst, Math.abs(a[i + k] - b[i + k]));
-        return worst;
-      }, png, Math.floor(seam) - 3, Math.ceil(seam) + 2);
-      expect(step, `at ${width} px: the largest colour step across the seam, out of 255`).toBeLessThanOrEqual(6);
-    } finally {
-      await close();
-    }
-  }
-});
-
-test("the title screen's tags grow with browser zoom: at 200% none is smaller than at 100%", async () => {   // WCAG 1.4.4
-  /** Each tag on the title screen with its font size in CSS pixels: at 200% zoom one CSS pixel is two on the screen. */
-  const tags = async (width: number, height: number) => {
-    const { page, close } = await open('/', { width, height });
-    try {
-      return await page.evaluate(() => [...document.querySelectorAll('.title-screen .tag')]
-        .map(t => ({ tag: t.textContent!.trim(), px: parseFloat(getComputedStyle(t).fontSize) })));
-    } finally {
-      await close();
-    }
-  };
-  const full = await tags(1280, 800);
-  const zoomed = await tags(640, 400);   // 1280 × 800 at 200%
-  expect(full.length, 'tags').toBeGreaterThan(0);
-  expect(zoomed.map(t => t.tag)).toEqual(full.map(t => t.tag));
-  expect(zoomed.flatMap((t, i) => t.px < full[i].px ? [`${t.tag}: ${t.px} px at 200%, ${full[i].px} px at 100%`] : []))
-    .toEqual([]);
-});
-
 // Guard.
 test.each(builtPages())('%s: every link and button outside running text is 24 × 24 px or more at 375 px', async path => {
   const { page, close } = await open(path, { width: 375, height: 667 });
@@ -156,33 +105,6 @@ test.each(builtPages())('%s: every link and button outside running text is 24 ×
     expect(small).toEqual([]);
   } finally {
     await close();
-  }
-});
-
-test('the title screen fits the first 375 × 667 screen: logo, tagline, START, then the trailer', async () => {
-  const { page, close } = await open('/', { width: 375, height: 667 });
-  try {
-    const boxes = await page.evaluate(() => ['.logo', '.tagline', '.start', '#reel video'].map(s => {
-      const r = document.querySelector(s)?.getBoundingClientRect();
-      return { s, top: r ? r.top + scrollY : -1, bottom: r ? r.bottom + scrollY : -1 };
-    }));
-    expect(boxes.filter(b => b.top < 0).map(b => b.s), 'missing').toEqual([]);
-    for (const b of boxes) expect(b.bottom, b.s).toBeLessThanOrEqual(667);
-    for (let i = 1; i < boxes.length; i++) expect(boxes[i].top, `${boxes[i].s} under ${boxes[i - 1].s}`).toBeGreaterThan(boxes[i - 1].top);
-  } finally {
-    await close();
-  }
-});
-
-test('the tagline breaks only between "Roblox Game &" and "Content Producer"', async () => {
-  for (const width of [320, 375, 1280]) {
-    const { page, close } = await open('/', { width, height: 800 });
-    try {
-      const rects = await page.evaluate(() => [...document.querySelectorAll('.tagline span')].map(s => s.getClientRects().length));
-      expect(rects, `at ${width} px`).toEqual([1, 1]);
-    } finally {
-      await close();
-    }
   }
 });
 

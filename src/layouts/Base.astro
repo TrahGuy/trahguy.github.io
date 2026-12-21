@@ -15,32 +15,33 @@ interface Props {
   ogImage: string;
   ogImageAlt: string;
   notFound?: boolean;   // the 404 page: GitHub serves it at every missing address, so it claims none
-  home?: boolean;       // the home page: its title screen holds Skip to menu and the mute button, so no top bar;
-                        // and its player card holds #contact, so no footer
+  home?: boolean;       // the home page, in its own cinematic look: no sky, no game fonts and no top bar (its opening
+                        // screen holds its skip link, name, links and mute button); its own footer holds #contact;
+                        // and its sounds are the quiet cinematic set
 }
 
 const { title, ogTitle, description, ogImage, ogImageAlt, notFound = false, home = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(ogImage, Astro.site).href;
 
-// The game work lives on the home page's menu, so the top bar links only Social media, once that page is built.
+// The game work lives on the home page's Games section, so the top bar links only Social media, once that page is built.
 const social = isSocialReady(platforms) ? copy.socialLink : null;
 const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);
 ---
 
 <!doctype html>
-<html lang="en" class="backdrop">
+<html lang="en" class={home ? undefined : 'backdrop'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <Font cssVariable="--font-display" preload />
-    <Font cssVariable="--font-label" preload />
+    {!home && <Font cssVariable="--font-display" preload />}
+    {!home && <Font cssVariable="--font-label" preload />}
     <meta name="description" content={description} />
     {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <meta name="theme-color" content="#2f86ff" />
+    <meta name="theme-color" content={home ? '#0d0d15' : '#2f86ff'} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={copy.name} />
     <meta property="og:title" content={ogTitle} />
@@ -53,13 +54,13 @@ const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefi
     {/* Page switching without a reload, so a level slides in. Without script, links load pages as usual. */}
     <ClientRouter />
   </head>
-  <body>
+  <body data-sounds={home ? 'cinematic' : 'arcade'}>
     {!home && (
       <>
         <a class="skip" href="#main">Skip to content</a>
         <header class="topbar">
           <div class="wrap">
-            <a class="name tag" href="/#menu">{copy.name}</a>
+            <a class="name tag" href="/#games">{copy.name}</a>
             {social && (
               <nav aria-label="Main">
                 <a class="tag" href={social.href} aria-current={current(social.href)}>{social.label}</a>
@@ -71,6 +72,7 @@ const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefi
       </>
     )}
     <main id="main" transition:animate="slide"><slot /></main>
+    {home && <slot name="footer" />}
     {!home && (
       <footer id="contact" class="contact">
         <div class="wrap">

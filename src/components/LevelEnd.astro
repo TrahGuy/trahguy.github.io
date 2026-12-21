@@ -8,9 +8,10 @@ interface Props {
 const { next } = Astro.props;
 ---
 
-{/* The end of a level: back to the menu, then on to the next stop, or to his contact at the very end. */}
+{/* The end of a level: back to the games on the home page, then on to the next stop, or to his contact at the very
+    end. */}
 <div class="level-end pop">
-  <a class="btn system" href="/#menu" data-cue="back">{copy.level.back}</a>
+  <a class="btn system" href="/#games" data-cue="back">{copy.level.back}</a>
   {next
     ? <a class="btn enter" href={next} data-cue="whoosh">{copy.level.next}</a>
     : <a class="btn enter" href="/#contact">{copy.level.contact}</a>}

@@ -172,7 +172,7 @@ test('leaving the page stops a playing clip', async () => {
     await page.click(button('blip-penguin-impostor'));
     expect(await until(page, video('blip-penguin-impostor'), 'playing'), 'the clip plays').toBe(true);
     await page.evaluate(s => { window.__clip = document.querySelector<HTMLVideoElement>(s)!; }, video('blip-penguin-impostor'));
-    await page.click('.level-end a[href="/#menu"]');
+    await page.click('.level-end a[href="/#games"]');
     await page.waitForFunction(() => location.pathname === '/', { timeout: 5000 });
     const stopped = await page.waitForFunction(() => window.__clip!.paused, { timeout: 2000 }).then(() => true, () => false);
     expect(stopped, 'the clip stops').toBe(true);
@@ -183,7 +183,7 @@ test('leaving the page stops a playing clip', async () => {
 
 // Guard. Review Focus 5: arriving straight from a job application, on a phone, with no menu visit before it. Each
 // visit is a fresh browser context: nothing cached.
-test.each([['BACK TO MENU', '#menu'], ['CONTACT ME', '#contact']])(
+test.each([['BACK TO MENU', '#games'], ['CONTACT ME', '#contact']])(
   'a direct visit shows the head card and the first poster, and %s leads where it says', async (label, place) => {
     const { page, requests, errors, close } = await open(videos.path, { width: 375, height: 667 });
     try {
