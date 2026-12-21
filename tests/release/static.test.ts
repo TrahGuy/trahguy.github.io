@@ -72,7 +72,7 @@ test('BACK TO MENU plays the back blip on every page that shows it', () => {   /
   const backs = distHtmlFiles().flatMap(f => parse(read(f)).querySelectorAll('a')
     .filter(a => a.text.trim() === copy.level.back)
     .map(a => [f, a.getAttribute('data-cue') ?? null]));
-  expect(backs.length, 'BACK TO MENU links: the three levels, the bonus level and the 404').toBe(5);
+  expect(backs.length, 'BACK TO MENU links: the three levels, both bonus levels and the 404').toBe(6);
   expect(backs.filter(([, cue]) => cue !== 'back')).toEqual([]);
 });
 

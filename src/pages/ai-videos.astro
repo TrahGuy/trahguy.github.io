@@ -1,0 +1,22 @@
+---
+// Bonus level 2: Claude Code Videos, the videos he makes by directing Claude Code. The Lamplight Pixels page's NEXT
+// LEVEL leads here, and the page ends with CONTACT ME.
+import Base from '../layouts/Base.astro';
+import LevelEnd from '../components/LevelEnd.astro';
+import VideosCard from '../components/VideosCard.astro';
+import { copy } from '../content/copy';
+import { videos } from '../content/videos';
+---
+
+<Base
+  title={`${videos.title} · ${copy.name}`}
+  ogTitle={videos.ogTitle}
+  description={videos.description}
+  ogImage="/og/ai-videos.jpg"
+  ogImageAlt={videos.ogImageAlt}
+>
+  <div class="wrap level">
+    <VideosCard />
+    <LevelEnd next={null} />
+  </div>
+</Base>

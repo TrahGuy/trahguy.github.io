@@ -1,0 +1,28 @@
+---
+import ClipCard from './ClipCard.astro';
+import type { Series } from '../content/videos';
+
+interface Props {
+  series: Series;
+  labels: { watch: string; views: string; silent?: string };
+}
+
+const { series, labels } = Astro.props;
+const { id, tag, title, lines, clips, more } = series;
+---
+
+{/* One series, on a panel: the kind of work on an ink tag above the series' name; a series with no name is headed by
+    its kind alone, so the words never show twice. Then what it is and who did what, its clips, and a button to the
+    rest of the series where there is more: it leads to a level, as ENTER does. The explicit spaces keep words apart
+    once Astro compresses the HTML. */}
+<section class="series pop" id={id}>
+  {title && <p class="tag kind">{tag}</p>}
+  <h2>{title ?? tag}</h2>
+  <div class="lines">
+    {lines.map(line => <><p>{line}</p>{' '}</>)}
+  </div>
+  <ul class="clips">
+    {clips.map(clip => <li><ClipCard clip={clip} labels={labels} /></li>)}
+  </ul>
+  {more && <a class="btn enter" href={more.href} data-cue="whoosh">{more.label}</a>}
+</section>

@@ -5,6 +5,7 @@ import { inputs } from '../../src/content/inputs';
 import { levels } from '../../src/content/levels';
 import { projects } from '../../src/content/projects';
 import { platforms } from '../../src/content/social';
+import { videos } from '../../src/content/videos';
 import { isSocialReady } from '../../src/lib/readiness';
 import { bySlug, distHtmlFiles, loadPage, normalize, read } from './helpers';
 
@@ -95,15 +96,34 @@ test('the menu tiles: three levels in order, each a link to its page with its ba
   if (!isSocialReady(platforms)) expect(links('Social media')).toEqual([]);
 });
 
-test('the bonus tile: last in the list, a link to the bonus level with its badge, words, status, strip and ENTER', () => {
+test('two bonus tiles, last in the list, in order', () => {
   const items = doc.querySelectorAll('#menu ul.tiles > li');
-  expect(items).toHaveLength(4);
-  const a = items[3].querySelector('a.tile.bonus')!;
+  expect(items.map(li => li.classList.contains('bonus'))).toEqual([false, false, false, true, true]);
+  expect(items.slice(3).map(li => li.querySelector('a.tile.bonus')?.getAttribute('href'))).toEqual([bonus.path, videos.path]);
+});
+
+test('the first bonus tile: a link to the bonus level with its badge, words, status, strip and ENTER', () => {
+  const a = doc.querySelectorAll('#menu ul.tiles > li')[3].querySelector('a.tile.bonus')!;
   expect([a.getAttribute('href'), a.getAttribute('data-cue')]).toEqual([bonus.path, 'whoosh']);
   expect([a.querySelector('.badge'), a.querySelector('h3'), a.querySelector('.line'), a.querySelector('.status'), a.querySelector('.enter')]
     .map(e => normalize(e!.text))).toEqual(['BONUS LEVEL', 'Lamplight Pixels', bonus.tileLine, bonus.status, 'ENTER']);
   const img = a.querySelector('img')!;
   expect([img.getAttribute('alt'), img.getAttribute('loading')]).toEqual([bonus.stripAlt, 'lazy']);
+});
+
+test('the second bonus tile: its badge, title, line, strip and ENTER', () => {
+  const [first, a] = doc.querySelectorAll('#menu ul.tiles > li.bonus > a.tile.panel.bonus');
+  expect([a.getAttribute('href'), a.getAttribute('data-cue')]).toEqual([videos.path, 'whoosh']);
+  expect([a.querySelector('.badge'), a.querySelector('h3'), a.querySelector('.line'), a.querySelector('.enter')]
+    .map(e => normalize(e!.text))).toEqual(['BONUS LEVEL 2', 'Claude Code Videos', '8 videos · 3 series · made with Claude Code', 'ENTER']);
+  expect(a.querySelectorAll('.line span').map(s => normalize(s.text))).toEqual(['8 videos ·', '3 series ·', 'made with Claude Code']);
+  const img = a.querySelector('img')!;
+  expect([img.getAttribute('alt'), img.getAttribute('loading')]).toEqual([videos.stripAlt, 'lazy']);
+  // The same parts in the same order as the first bonus tile's, less the status line: the design gives it none.
+  const parts = (tile: HTMLElement) => tile.childNodes.filter(n => n.nodeType === 1)
+    .map(n => [(n as HTMLElement).rawTagName, (n as HTMLElement).getAttribute('class') ?? ''].join('.'));
+  expect(parts(first)).toEqual(['span.badge', 'picture.', 'h3.', 'p.line', 'p.status', 'span.btn enter']);
+  expect(parts(a)).toEqual(parts(first).filter(p => p !== 'p.status'));
 });
 
 test('How I work, with the change-notes line only when he confirmed it', () => {

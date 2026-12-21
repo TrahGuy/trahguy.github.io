@@ -1,5 +1,6 @@
 import type { HTMLElement } from 'node-html-parser';
 import { bonus } from '../../src/content/bonus';
+import { videos } from '../../src/content/videos';
 import { loadPage, SITE } from './helpers';
 
 const pages = [
@@ -44,6 +45,15 @@ const pages = [
     description: 'Lamplight Pixels is my pixel-art Shorts channel on YouTube and Facebook: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
     ogImage: '/og/lamplight-pixels.jpg',
     ogImageAlt: bonus.ogImageAlt,
+  },
+  // Bonus level 2: its preview shows four of its videos' frames, in the words signed off with them.
+  {
+    path: '/ai-videos/',
+    title: 'Claude Code Videos · Michael Romero (Maykel)',
+    ogTitle: 'Bonus level 2: Claude Code Videos',
+    description: 'Videos I make by directing Claude Code: an animated comedy series, story Shorts from my YouTube channel, and Blender stage tests.',
+    ogImage: '/og/ai-videos.jpg',
+    ogImageAlt: videos.ogImageAlt,
   },
 ];
 

@@ -1,0 +1,32 @@
+---
+import SeriesBlock from './SeriesBlock.astro';
+import { videos } from '../content/videos';
+import { dotParts } from '../lib/format';
+
+const { badge, title, count, writeUp, process, series, tools, labels } = videos;
+---
+
+{/* Bonus level 2's card. Its head is a level card's: the badge, the outlined title and the count on an ink tag, on
+    the sky. Then the write-up, how a video gets made (each step his or the AI's), the three series and the tools,
+    each on its own fill. The tools are a "·" line, so it breaks only between tools. The explicit spaces keep words
+    apart once Astro compresses the HTML. */}
+<article class="project" id="ai-videos">
+  <header class="project-head">
+    <p class="level-badge">{badge}</p>
+    <h1 class="halo">{title}</h1>
+    <p class="status">{count}</p>
+  </header>
+  <div class="write-up pop">
+    {writeUp.map(p => <><p>{p}</p>{' '}</>)}
+  </div>
+  <section class="process pop">
+    <h2>{process.heading}</h2>
+    <ol>
+      {process.steps.map(s => (
+        <><li><span class="step">{s.label}</span>{' '}<span class={`who ${s.who.toLowerCase()}`}>{s.who}</span></li>{' '}</>
+      ))}
+    </ol>
+  </section>
+  {series.map(s => <SeriesBlock series={s} labels={labels} />)}
+  <p class="tools">{dotParts(tools).map((part, i) => <>{i > 0 && ' '}<span>{part}</span></>)}</p>
+</article>

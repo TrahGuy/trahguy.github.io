@@ -1,5 +1,6 @@
 import type { HTMLElement } from 'node-html-parser';
 import { bonus, clipName, lengthLabel } from '../../src/content/bonus';
+import { videos } from '../../src/content/videos';
 import { loadPage, normalize, resolveDist } from './helpers';
 
 let doc: HTMLElement;
@@ -53,9 +54,15 @@ test("each clip's play button: hidden until the script shows it, with the click 
   }
 });
 
-test('the stats line, then BACK TO MENU and CONTACT ME, and never the reel', () => {
+test('the stats line, then BACK TO MENU and NEXT LEVEL, and never the reel', () => {
   expect(normalize(doc.querySelector('article.project .stats')!.text)).toBe(bonus.stats);
   expect(doc.querySelectorAll('.level-end a').map(a => [normalize(a.text), a.getAttribute('href')]))
-    .toEqual([['BACK TO MENU', '/#menu'], ['CONTACT ME', '/#contact']]);
+    .toEqual([['BACK TO MENU', '/#menu'], ['NEXT LEVEL', '/ai-videos/']]);
   expect(doc.toString()).not.toContain('/reel/');
+});
+
+test("the Lamplight Pixels page's NEXT LEVEL leads to bonus level 2", () => {
+  const next = doc.querySelectorAll('.level-end a').find(a => normalize(a.text) === 'NEXT LEVEL')!;
+  expect([next.getAttribute('href'), next.getAttribute('data-cue'), next.classList.contains('enter')]).toEqual([videos.path, 'whoosh', true]);
+  expect(resolveDist(videos.path)).toBe('dist/ai-videos/index.html');
 });

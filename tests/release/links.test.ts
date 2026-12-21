@@ -2,11 +2,13 @@ import { parse } from 'node-html-parser';
 import { bonus } from '../../src/content/bonus';
 import { inputs } from '../../src/content/inputs';
 import { levels } from '../../src/content/levels';
+import { videos } from '../../src/content/videos';
 import { distHtmlFiles, internalUrls, read, resolveDist, robloxUrls, SITE } from './helpers';
 
 test('the checks below see the built pages', () => {
   expect(distHtmlFiles()).toEqual(
-    expect.arrayContaining(['dist/index.html', ...levels.map(l => `dist${l.path}index.html`), `dist${bonus.path}index.html`]));
+    expect.arrayContaining(['dist/index.html', ...levels.map(l => `dist${l.path}index.html`), `dist${bonus.path}index.html`,
+      `dist${videos.path}index.html`]));
 });
 
 test('internal URLs resolve with exact case', () => {   // Review Focus 1

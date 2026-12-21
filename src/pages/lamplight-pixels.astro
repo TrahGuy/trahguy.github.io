@@ -1,11 +1,12 @@
 ---
-// The bonus level: Lamplight Pixels, his pixel-art Shorts channel. Level 3's NEXT LEVEL leads here, and the page ends
-// with CONTACT ME.
+// The bonus level: Lamplight Pixels, his pixel-art Shorts channel. Level 3's NEXT LEVEL leads here, and its own leads
+// on to bonus level 2.
 import Base from '../layouts/Base.astro';
 import BonusCard from '../components/BonusCard.astro';
 import LevelEnd from '../components/LevelEnd.astro';
 import { bonus } from '../content/bonus';
 import { copy } from '../content/copy';
+import { videos } from '../content/videos';
 ---
 
 <Base
@@ -17,6 +18,6 @@ import { copy } from '../content/copy';
 >
   <div class="wrap level">
     <BonusCard />
-    <LevelEnd next={null} />
+    <LevelEnd next={videos.path} />
   </div>
 </Base>

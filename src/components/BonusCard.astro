@@ -1,9 +1,9 @@
 ---
 import ClipCard from './ClipCard.astro';
-import { bonus } from '../content/bonus';
+import { asClip, bonus } from '../content/bonus';
 import { dotParts } from '../lib/format';
 
-const { badge, title, since, status, channels, writeUp, process, shorts, stats } = bonus;
+const { badge, title, since, status, channels, writeUp, process, shorts, stats, labels } = bonus;
 ---
 
 {/* The bonus level's card. Its head is a level card's: the badge, the outlined title and ink tags, on the sky. Then
@@ -32,7 +32,7 @@ const { badge, title, since, status, channels, writeUp, process, shorts, stats }
     </ol>
   </section>
   <ul class="clips">
-    {shorts.map(s => <li><ClipCard short={s} /></li>)}
+    {shorts.map(s => <li><ClipCard clip={asClip(s)} labels={labels} /></li>)}
   </ul>
   <p class="stats">{dotParts(stats).map((part, i) => <>{i > 0 && ' '}<span>{part}</span></>)}</p>
 </article>

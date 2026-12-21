@@ -1,32 +1,37 @@
 ---
-import { bonus, clipName, lengthLabel, type Short } from '../content/bonus';
+import { clipName, lengthLabel, type Clip } from '../content/clip';
 
 interface Props {
-  short: Short;
+  clip: Clip;
+  labels: { watch: string; views: string; silent?: string };
 }
 
-const { short } = Astro.props;
-const { slug, tag, title, youtubeTitle, seconds, views, stat } = short;
+const { clip, labels } = Astro.props;
+const { slug, tag, title, name, seconds, line, views, stat, silent } = clip;
 ---
 
-{/* One Short: its format, then the clip in an ink frame, which loads nothing but its poster before play. Its play
-    button stays hidden until the page's script shows it; until then the video's own controls play it. The button
-    names its Short for screen readers. The explicit space keeps those words apart once Astro compresses the HTML. */}
+{/* One clip: its format where it has one, then the clip in an ink frame, which loads nothing but its poster before
+    play. Its play button stays hidden until the page's script shows it; until then the video's own controls play it.
+    The button names its clip for screen readers. Under the title come only the lines this clip has: its one-line
+    pitch, its views, a dated number of its own, and a word that its file has no sound. The explicit space keeps the
+    button's words apart once Astro compresses the HTML. */}
 <figure class="clip" id={slug}>
-  <p class="tag format">{tag}</p>
+  {tag && <p class="tag format">{tag}</p>}
   <div class="frame">
     <video controls playsinline preload="none" poster={`/shorts/${slug}.webp`} width="540" height="960"
-      aria-label={clipName(short)}>
+      aria-label={clipName(clip)}>
       <source src={`/shorts/${slug}.mp4`} type="video/mp4" />
     </video>
     <button type="button" class="clip-play" data-cue="click" hidden>
       <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 4.2v15.6L20 12z" /></svg></span>
-      <span class="tag">{`${bonus.labels.watch} · ${lengthLabel(seconds)}`}</span>{' '}<span class="visually-hidden">{youtubeTitle}</span>
+      <span class="tag">{`${labels.watch} · ${lengthLabel(seconds)}`}</span>{' '}<span class="visually-hidden">{name}</span>
     </button>
   </div>
   <figcaption>
     <h3>{title}</h3>
-    <p class="views">{`${views} ${bonus.labels.views}`}</p>
+    {line && <p class="line">{line}</p>}
+    {views && <p class="views">{`${views} ${labels.views}`}</p>}
     {stat && <p class="stat">{stat}</p>}
+    {silent && labels.silent && <p class="silent">{labels.silent}</p>}
   </figcaption>
 </figure>

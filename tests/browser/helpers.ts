@@ -2,6 +2,7 @@ import puppeteer, { type Browser, type Page } from 'puppeteer-core';
 import { inject } from 'vitest';
 import { bonus } from '../../src/content/bonus';
 import { levels } from '../../src/content/levels';
+import { videos } from '../../src/content/videos';
 
 export interface Opened {
   page: Page;
@@ -23,8 +24,8 @@ declare global {
   }
 }
 
-/** Every page the site builds: home, each level, and the 404. */
-export const builtPages = (): string[] => ['/', ...levels.map(l => l.path), bonus.path, '/404.html'];
+/** Every page the site builds: home, each level, both bonus levels, and the 404. */
+export const builtPages = (): string[] => ['/', ...levels.map(l => l.path), bonus.path, videos.path, '/404.html'];
 
 // The in-page helpers, defined before any page script runs.
 const LOOK = `window.__look = {

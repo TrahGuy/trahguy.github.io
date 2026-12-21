@@ -1,5 +1,7 @@
 // The bonus level, Lamplight Pixels: Maykel's pixel-art Shorts channel. Every word, number and Short that its page and
 // its menu tile show, typed once. Each number carries its date: views are as YouTube shows them publicly, read 12 Dec 2026.
+import { lengthLabel, type Clip } from './clip';
+
 export type ShortSlug = 'the-pool' | 'one-log' | 'greenhouse' | 'ice-cream-truck';
 
 export interface Short {
@@ -63,12 +65,12 @@ export const bonus = {
   ogImageAlt: "Frames from four Lamplight Pixels Shorts: a pool rules sign, a ranger's cabin and a fire tower, a greenhouse in the snow, and an ice cream truck at sunset",
 } as const;
 
-/** Whole seconds as m:ss: 76 is "1:16". */
-export function lengthLabel(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
+export { lengthLabel } from './clip';   // whole seconds as m:ss: 76 is "1:16"
 
 /** A clip's name for screen readers: its YouTube title without a final period, then its length, as "Title (m:ss)". */
 export function clipName(s: Short): string {
   return `${s.youtubeTitle.replace(/\.$/, '')} (${lengthLabel(s.seconds)})`;
 }
+
+/** A Short as a clip card draws it: its play button and its label call it by its YouTube title. */
+export const asClip = ({ youtubeTitle, ...short }: Short): Clip => ({ ...short, name: youtubeTitle });

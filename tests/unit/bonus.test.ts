@@ -6,7 +6,7 @@ test('the bonus level: its address, labels and dates, as the design words them',
     '/lamplight-pixels/', 'BONUS LEVEL', 'Lamplight Pixels', 'My pixel-art Shorts channel · since Nov 2026',
     'Since Nov 2026', 'Live on YouTube and Facebook', 'Bonus level: Lamplight Pixels',
   ]);
-  expect(copy.bonusLine).toBe('Plus Lamplight Pixels, a pixel-art Shorts channel I run with AI tools.');
+  expect(copy.bonusLine).toBe('Plus two bonus levels: videos I make with Claude Code, and Lamplight Pixels, my pixel-art Shorts channel.');
 });
 
 test('the write-up: four paragraphs of 100 to 200 words, and the description is its first sentence', () => {

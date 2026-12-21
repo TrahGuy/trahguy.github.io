@@ -4,6 +4,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } fro
 import sharp from 'sharp';
 import { bonus } from '../../src/content/bonus';
 import { projects, type Media } from '../../src/content/projects';
+import { videos as bonus2 } from '../../src/content/videos';
 import { CUE_FILE, CUES } from '../../src/scripts/sound-core';
 import { bySlug, committableFiles, existsExactCase, FONT_SHA256, sortForMetadata, unexpectedTags } from './helpers';
 
@@ -32,16 +33,18 @@ function topLevelAtoms(file: string): string[] {
   return atoms;
 }
 
-interface Probe { width: number; height: number; vcodec: string; acodec: string | null; duration: number }
+/** What ffprobe says of a file: `acodec` is null when it has no audio stream, and `fps` is its average frame rate. */
+interface Probe { width: number; height: number; vcodec: string; acodec: string | null; duration: number; fps: number }
 
 function ffprobe(file: string): Probe {
   const out = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file],
     { encoding: 'utf8' }));
   const video = out.streams.find((s: { codec_type: string }) => s.codec_type === 'video');
   const audio = out.streams.find((s: { codec_type: string }) => s.codec_type === 'audio');
+  const [frames, perSeconds] = String(video.avg_frame_rate).split('/').map(Number);   // "30/1"
   return {
     width: video.width, height: video.height, vcodec: video.codec_name,
-    acodec: audio ? audio.codec_name : null, duration: Number(out.format.duration),
+    acodec: audio ? audio.codec_name : null, duration: Number(out.format.duration), fps: frames / perSeconds,
   };
 }
 
@@ -94,8 +97,43 @@ test('the menu strip: the four frames side by side, at most 1600 px wide, and it
   for (const alt of [bonus.stripAlt, bonus.ogImageAlt]) expect(alt.split(' ').length, alt).toBeGreaterThanOrEqual(5);
 });
 
+// Bonus level 2's own clips: the ones that aren't Lamplight Pixels Shorts, which the tests above already cover.
+const newClips = bonus2.series.flatMap(s => s.clips).filter(c => !bonus.shorts.some(s => s.slug === c.slug));
+
+test('each new clip is a 540 × 960 faststart H.264 MP4 of 10,000,000 B or less, as long as its label says, at its own frame rate', () => {
+  expect(newClips).toHaveLength(6);
+  for (const c of newClips) {
+    const f = `public/shorts/${c.slug}.mp4`, p = ffprobe(f), atoms = topLevelAtoms(f);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(10_000_000);
+    expect([p.width, p.height, p.vcodec], f).toEqual([540, 960, 'h264']);
+    expect(p.acodec, f).toBe(c.silent ? null : 'aac');   // no audio stream only where the content says so
+    expect(p.fps, f).toBe(c.fps ?? 30);
+    expect(p.duration, f).toBeGreaterThan(c.seconds - 0.1);
+    expect(p.duration, f).toBeLessThan(c.seconds + 1);
+    expect(atoms.indexOf('moov'), f).toBeGreaterThanOrEqual(0);
+    expect(atoms.indexOf('moov'), f).toBeLessThan(atoms.indexOf('mdat'));
+  }
+});
+
+test('each new poster is a 540 × 960 WebP of 36,000 B or less, and each new master is the full 1080 × 1920 frame', async () => {
+  expect(newClips).toHaveLength(6);
+  for (const c of newClips) {
+    const f = `public/shorts/${c.slug}.webp`;
+    expect([(await sharp(f).metadata()).format, ...(await dims(f))], f).toEqual(['webp', 540, 960]);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(36_000);
+    expect(await dims(`src/og-source/ai-videos/${c.slug}.png`), c.slug).toEqual([1080, 1920]);
+  }
+});
+
+test('the second strip: four frames side by side, at most 1600 px wide, and its alt texts say what they show', async () => {
+  const [w, h] = await dims('src/assets/cards/ai-videos/strip.png');
+  expect(w).toBeLessThanOrEqual(1600);
+  expect(w / h).toBeGreaterThan(2);
+  for (const alt of [bonus2.stripAlt, bonus2.ogImageAlt]) expect(alt.split(' ').length, alt).toBeGreaterThanOrEqual(5);
+});
+
 test('link previews: one per page, 1200 × 630, 300,000 B or less, framed on the sky', async () => {
-  for (const name of ['home', 'steal-a-sprout', 'happy-duck-arcade', 'office-mayhem-update', 'lamplight-pixels']) {
+  for (const name of ['home', 'steal-a-sprout', 'happy-duck-arcade', 'office-mayhem-update', 'lamplight-pixels', 'ai-videos']) {
     const f = `public/og/${name}.jpg`;
     expect(await dims(f), f).toEqual([1200, 630]);
     expect(statSync(f).size, f).toBeLessThanOrEqual(300_000);
@@ -168,7 +206,8 @@ test('nothing a commit would take carries metadata about where or how it was mad
   expect(images).toEqual(expect.arrayContaining(['public/og/home.jpg', 'public/reel/reel-poster.webp',
     'src/assets/cards/steal-a-sprout/steal-a-sprout-01.jpg', 'src/assets/thumbnails/sprout-thumb-01.jpg',
     'src/assets/about/photo.jpg', 'public/shorts/the-pool.webp', 'src/assets/cards/lamplight-pixels/strip.png',
-    'src/og-source/lamplight-pixels/the-pool.png']));
+    'src/og-source/lamplight-pixels/the-pool.png', 'public/shorts/blip-last-slice.webp',
+    'src/assets/cards/ai-videos/strip.png', 'src/og-source/ai-videos/blip-last-slice.png']));
   // A colour profile can name the device or app that made a picture, so none may stay: strip-image.mjs converts the
   // pixels to sRGB and writes no profile.
   for (const f of images) {
@@ -177,6 +216,7 @@ test('nothing a commit would take carries metadata about where or how it was mad
   }
   expect(videos).toContain('public/reel/reel-720p.mp4');
   expect(videos).toContain('public/shorts/the-pool.mp4');
+  expect(videos).toContain('public/shorts/stage-street.mp4');
   for (const f of videos) {
     const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format_tags:stream_tags', '-of', 'json', f],
       { encoding: 'utf8' }));
