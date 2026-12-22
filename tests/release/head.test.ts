@@ -1,7 +1,8 @@
 import type { HTMLElement } from 'node-html-parser';
 import { bonus } from '../../src/content/bonus';
 import { videos } from '../../src/content/videos';
-import { loadPage, SITE } from './helpers';
+import sharp from 'sharp';
+import { loadPage, resolveDist, SITE } from './helpers';
 
 const pages = [
   {
@@ -9,8 +10,8 @@ const pages = [
     title: 'Michael Romero · Short-form video producer',
     ogTitle: 'Short-form video producer',
     description: 'Short-form video producer: I run animated series for YouTube Shorts, from the first brief through publishing. Plus three Roblox projects, Oct to Dec 2026.',
-    ogImage: '/og/home.jpg',
-    ogImageAlt: 'My avatar running off with a stolen sprout pod while a giant brick guardian chases, in Steal a Sprout',
+    ogImage: '/og/michael-romero-video-producer.jpg',
+    ogImageAlt: 'Michael Romero, Short-form Video Producer, beside a pixel-art street at sunset with a man in a dark suit on the sidewalk',
   },
   // The level pages: each preview shows its project's first still, and says what it shows in that still's words.
   {
@@ -79,6 +80,17 @@ describe.each(pages)('the head of $path', p => {
     expect(meta('og:image')).toBe(`${SITE}${p.ogImage}`);
     expect([meta('og:image:width'), meta('og:image:height')]).toEqual(['1200', '630']);
     expect(meta('og:image:alt')).toBe(p.ogImageAlt);
+  });
+
+  test('the X card: a large picture, with the same words and picture as the link preview', () => {
+    const card = (name: string) => doc.querySelectorAll(`meta[name="twitter:${name}"]`).map(m => m.getAttribute('content'));
+    expect(['card', 'title', 'description', 'image', 'image:alt'].map(card)).toEqual(
+      [['summary_large_image'], [p.ogTitle], [p.description], [`${SITE}${p.ogImage}`], [p.ogImageAlt]]);
+  });
+
+  test('the preview picture is in the build, at the size its tags give', async () => {
+    const m = await sharp(resolveDist(p.ogImage)!).metadata();
+    expect([m.format, m.width, m.height]).toEqual(['jpeg', 1200, 630]);
   });
 
   test('language', () => {

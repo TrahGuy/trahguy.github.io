@@ -52,3 +52,9 @@ export const steps: Step[] = [...videos.process.steps, { label: 'Publish it and 
 
 /** The process section's words: the Claude Code Videos page's first sentence. */
 export const processLine = videos.writeUp[0];
+
+/** The home's link preview (scripts/og.mjs draws it); the missing-page answer shares it. */
+export const preview = {
+  ogImage: '/og/michael-romero-video-producer.jpg',
+  ogImageAlt: 'Michael Romero, Short-form Video Producer, beside a pixel-art street at sunset with a man in a dark suit on the sidewalk',
+};

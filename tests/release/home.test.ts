@@ -197,7 +197,7 @@ test('the contact links keep their words on every page: the email itself, the pr
   }
 });
 
-test("the home preview's alt text calls the stolen sprout a pod, as the rest of the site does", () => {
-  expect(doc.querySelector('meta[property="og:image:alt"]')!.getAttribute('content'))
-    .toBe('My avatar running off with a stolen sprout pod while a giant brick guardian chases, in Steal a Sprout');
+test('the missing-page answer shares the home preview, in the same words', () => {
+  const shared = (d: typeof doc) => ['og:image', 'og:image:alt'].map(p => d.querySelector(`meta[property="${p}"]`)!.getAttribute('content'));
+  expect(shared(parse(read('dist/404.html')))).toEqual(shared(doc));
 });

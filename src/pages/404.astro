@@ -2,14 +2,14 @@
 // GitHub Pages serves this page (dist/404.html) for any address the site doesn't have.
 import Base from '../layouts/Base.astro';
 import { copy } from '../content/copy';
+import { preview } from '../content/home';
 ---
 
 <Base
   title={`Page not found · ${copy.name}`}
   ogTitle={`Page not found · ${copy.name}`}
   description="This address isn't on the site. The link below leads back to the menu."
-  ogImage="/og/home.jpg"
-  ogImageAlt="My avatar running off with a stolen sprout pod while a giant brick guardian chases, in Steal a Sprout"
+  {...preview}
   notFound
 >
   <section class="page-head">

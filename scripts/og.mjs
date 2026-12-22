@@ -1,7 +1,10 @@
-// Draw the link-preview images in the game look: each picture framed in ink on the sky.
+// Draw the link-preview images: the home's in its cinematic look, the others in the game look, each picture framed in
+// ink on the sky.
 //   node scripts/og.mjs
-// Rewrites public/og/home.jpg, one preview per level page and one per bonus level, the same way every time: 1200 × 630
-// JPEG, sRGB, no text, no metadata (sharp writes none unless asked to). The home picture's source sits in
+// Rewrites the home's preview, one per level page and one per bonus level, the same way every time: 1200 × 630 JPEG,
+// sRGB, no metadata (sharp writes none unless asked to). Only the home's has text, set in the home's own Georgia and
+// Segoe UI: run this on Windows, which has both. home.jpg was the home's preview until 22 Dec 2026, and links shared
+// before then still show it. Its source sits in
 // src/og-source/, outside src/assets, so the site's image glob never serves it; each level uses its project's first
 // still; each bonus level's shows four of its clips' frames (src/og-source/<level>/) as 9:16 pictures in a row.
 import sharp from 'sharp';
@@ -31,6 +34,26 @@ const inkBox = y => `<rect x="${left}" y="${y}" width="${FRAME.width}" height="$
 const frame = svg(W, H, inkBox(top + LIP) + inkBox(top));   // the lip, then the frame drawn over it
 const corners = svg(PICTURE.width, PICTURE.height,
   `<rect width="${PICTURE.width}" height="${PICTURE.height}" rx="${RADIUS - BORDER}"/>`);
+
+// The home's preview: its opening screen as a card. The sunset is the Short's own frame at its own size, every pixel as
+// drawn, cut just below its caption; the shade and the lettering follow src/styles/home.css.
+const HOME = { out: 'public/og/michael-romero-video-producer.jpg', source: 'src/og-source/lamplight-pixels/ice-cream-truck.png' };
+const ART = { width: 1080, top: 640 };
+const opening = svg(W, H, `<defs>
+  <linearGradient id="side"><stop offset=".1" stop-color="#11111f"/><stop offset=".3" stop-color="#141323" stop-opacity=".95"/>
+    <stop offset=".5" stop-color="#19162d" stop-opacity=".66"/><stop offset=".66" stop-color="#221829" stop-opacity="0"/></linearGradient>
+  <linearGradient id="edges" x2="0" y2="1"><stop offset="0" stop-color="#0a0916" stop-opacity=".6"/><stop offset=".3" stop-color="#0a0916" stop-opacity="0"/>
+    <stop offset=".68" stop-color="#0d0d15" stop-opacity="0"/><stop offset="1" stop-color="#0d0d15" stop-opacity=".88"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#edges)"/><rect width="${W}" height="${H}" fill="url(#side)"/>
+  <g font-family="Georgia" font-size="166" letter-spacing="-9"><text x="72" y="270" fill="#fff8ed">Michael</text>
+    <text x="72" y="424" fill="#ffbd90" font-style="italic">Romero</text></g>
+  <rect x="80" y="486" width="44" height="3" fill="#ffbd90"/>
+  <text x="144" y="501" font-family="Segoe UI" font-weight="600" font-size="38" fill="#fff8ed">Short-form Video Producer</text>`);
+const sunset = await sharp(HOME.source).extract({ left: 0, top: ART.top, width: ART.width, height: H }).png().toBuffer();
+await sharp({ create: { width: W, height: H, channels: 3, background: '#11111f' } })
+  .composite([{ input: sunset, left: W - ART.width, top: 0 }, { input: opening }])
+  .toColourspace('srgb').jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toFile(HOME.out);
+console.log(`og: ${HOME.out} from ${HOME.source}`);
 
 for (const [out, source] of Object.entries(PREVIEWS)) {
   const picture = await sharp(source).resize({ ...PICTURE, fit: 'cover' }).ensureAlpha()

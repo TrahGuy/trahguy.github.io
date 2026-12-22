@@ -111,7 +111,7 @@ function isInternal(url: string): boolean {
   return (url.startsWith('/') && !url.startsWith('//')) || url === SITE || url.startsWith(`${SITE}/`);
 }
 
-/** href, src, poster, every srcset candidate, og:image and og:url, kept only when they point at this site. */
+/** href, src, poster, every srcset candidate, og:image, og:url and twitter:image, kept only when they point at this site. */
 export function internalUrls(doc: HTMLElement): string[] {
   const urls: string[] = [];
   for (const attr of ['href', 'src', 'poster'])
@@ -121,6 +121,7 @@ export function internalUrls(doc: HTMLElement): string[] {
       urls.push(candidate.trim().split(/\s+/)[0]);
   for (const prop of ['og:image', 'og:url'])
     for (const el of doc.querySelectorAll(`meta[property="${prop}"]`)) urls.push(el.getAttribute('content') ?? '');
+  for (const el of doc.querySelectorAll('meta[name="twitter:image"]')) urls.push(el.getAttribute('content') ?? '');
   return urls.filter(isInternal);
 }
 

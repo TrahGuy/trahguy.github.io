@@ -4,6 +4,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } fro
 import sharp from 'sharp';
 import { bonus } from '../../src/content/bonus';
 import { clips } from '../../src/content/home';
+import { inputs } from '../../src/content/inputs';
 import { projects, type Media } from '../../src/content/projects';
 import { videos as bonus2 } from '../../src/content/videos';
 import { CUE_FILE, CUES } from '../../src/scripts/sound-core';
@@ -154,7 +155,18 @@ test('the second strip: four frames side by side, at most 1600 px wide, and its 
   for (const alt of [bonus2.stripAlt, bonus2.ogImageAlt]) expect(alt.split(' ').length, alt).toBeGreaterThanOrEqual(5);
 });
 
-test('link previews: one per page, 1200 × 630, 300,000 B or less, framed on the sky', async () => {
+test("the home's link preview: 1200 × 630, 300,000 B or less, dark behind the name and bright at the sunset", async () => {
+  const f = 'public/og/michael-romero-video-producer.jpg';
+  expect(await dims(f)).toEqual([1200, 630]);
+  expect(statSync(f).size).toBeLessThanOrEqual(300_000);
+  const light = async (left: number, top: number) =>
+    (await sharp(await sharp(f).extract({ left, top, width: 40, height: 40 }).png().toBuffer()).greyscale().stats()).channels[0].mean;
+  expect(await light(0, 0)).toBeLessThan(40);
+  expect(await light(735, 270)).toBeGreaterThan(180);
+});
+
+// home.jpg, the home's preview until 22 Dec 2026, stays served: links shared before then still show it.
+test('the other link previews: 1200 × 630, 300,000 B or less, framed on the sky', async () => {
   for (const name of ['home', 'steal-a-sprout', 'happy-duck-arcade', 'office-mayhem-update', 'lamplight-pixels', 'ai-videos']) {
     const f = `public/og/${name}.jpg`;
     expect(await dims(f), f).toEqual([1200, 630]);
@@ -186,6 +198,11 @@ test('the resume PDF keeps only its Title and Author', () => {   // Review Focus
   const pdf = readFileSync('public/resume/Michael-Romero-Resume.pdf').toString('latin1');
   expect(pdf.startsWith('%PDF-')).toBe(true);
   expect(pdfMetadataProblems(pdf)).toEqual([]);
+  // The Info dictionary's own values: the bookmarks have a /Title each too.
+  const id = pdf.match(/\/Info\s+(\d+)\s+0\s+R/)![1];
+  const info = pdf.match(new RegExp(`[\\r\\n]${id} 0 obj([\\s\\S]*?)endobj`))![1];
+  const fields = [...info.matchAll(/\/(\w+)\s*\(((?:[^()\\]|\\[\s\S]|\([^()]*\))*)\)/g)].map(m => [m[1], pdfLiteral(m[2])]);
+  expect(fields).toEqual([['Title', 'Michael Romero (Maykel) - Resume'], ['Author', 'Michael Romero']]);
 });
 
 test('the metadata guard sorts files by what it must do with them, whatever the case of the extension', () => {
@@ -297,10 +314,11 @@ function pdfLiteral(s: string): string {
     (_, e: string) => /^[0-7]/.test(e) ? String.fromCharCode(parseInt(e, 8) & 0xff) : named[e] ?? '');
 }
 
-test('the resume links back to this site, and to nothing else', () => {
+test('the resume links to his email and this site, and to nothing else', () => {
   const pdf = readFileSync('public/resume/Michael-Romero-Resume.pdf').toString('latin1');
   const uris = [...pdf.matchAll(/\/URI\s*\(((?:[^()\\]|\\[\s\S])*)\)/g)].map(m => pdfLiteral(m[1]));
-  expect(uris).toEqual(['https://trahguy.github.io/']);
+  expect(uris).toEqual([`mailto:${inputs.email}`, 'https://trahguy.github.io/']);
+  expect(inputs.email).toBe('maykelromero95@gmail.com');
 });
 
 test('the resume keeps its accessibility tags: a structure tree, Marked true and its language', () => {
