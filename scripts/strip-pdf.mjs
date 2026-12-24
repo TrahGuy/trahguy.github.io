@@ -14,6 +14,7 @@ function fail(message) {
 const [input, output] = process.argv.slice(2);
 if (!input || !output) fail('usage: node scripts/strip-pdf.mjs <in> <out>');
 let pdf = readFileSync(input, 'latin1');
+const length = pdf.length;
 
 /** Overwrite an object's body, blanks filling what is left of its old length. */
 function replaceBody(id, change) {
@@ -21,7 +22,7 @@ function replaceBody(id, change) {
   const end = pdf.indexOf('endobj', start);
   if (start < 0 || end < 0) fail(`object ${id} is not readable in ${input}`);
   const body = pdf.slice(start, end);
-  pdf = pdf.slice(0, start) + change(body).padEnd(body.length - 2) + '\r\n' + pdf.slice(end);
+  pdf = pdf.slice(0, start) + change(body).padEnd(body.length - 1) + '\n' + pdf.slice(end);
 }
 
 const info = pdf.match(/\/Info\s+(\d+)\s+0\s+R/)?.[1] ?? fail(`no document details in ${input}`);
@@ -35,5 +36,10 @@ const catalog = pdf.match(/[\r\n](\d+) 0 obj\s*<<\s*\/Type\s*\/Catalog/)?.[1] ??
 let xmp;
 replaceBody(catalog, body => body.trimEnd().replace(/\/Metadata\s+(\d+)\s+0\s+R/, (entry, id) => { xmp = id; return ' '.repeat(entry.length); }));
 if (xmp) replaceBody(xmp, () => '\r\nnull');
+// A file edited after Word wrote it can hold the same details in a block nothing points to any more. The fonts' own
+// blocks, which carry only a rights flag, stay.
+pdf = pdf.replace(/<\?xpacket begin=[\s\S]*?<\?xpacket end=[^>]*>/g, packet =>
+  (/dc:|xmp:(?:Create|Modify|Metadata)Date|xmp:CreatorTool|pdf:|xmpMM:/.test(packet) ? ' '.repeat(packet.length) : packet));
+if (pdf.length !== length) fail(`${input} would change length, which breaks the table of offsets inside it`);
 
 writeFileSync(output, pdf, 'latin1');

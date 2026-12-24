@@ -1,0 +1,26 @@
+---
+// From draft to finished: one real frame of the elevator episode as a rough draft and as it shipped, under one slider,
+// then three notes Maykel gave. The slider is a range input laid over the pictures, so dragging, touch and the arrow
+// keys all come from the browser; src/scripts/street.ts hands its value to the stylesheet. Without script the two
+// pictures stand side by side.
+import { making as m } from '../content/home';
+---
+
+<section class="making" id="process" aria-labelledby="making-title">
+  <div class="inner">
+    <div class="tell">
+      <h2 id="making-title">{m.title[0]} <em>{m.title[1]}</em></h2>
+      <p class="lead">{m.drag} {m.how}</p>
+      <h3>{m.notesTitle}</h3>
+      <ol class="notes">
+        {m.notes.map(n => <li><b>{n.said}</b> <span>{n.done}</span></li>)}
+      </ol>
+    </div>
+    <div class="compare">
+      <figure class="was"><img src="/making/draft.webp" width="1080" height="1920" loading="lazy" alt={m.draftAlt} /><figcaption>{m.draft}</figcaption></figure>
+      <figure class="now"><img src="/making/final.webp" width="1080" height="1920" loading="lazy" alt={m.alt} /><figcaption>{m.finished}</figcaption></figure>
+      <span class="edge" aria-hidden="true"><svg viewBox="0 0 48 24"><path d="M17 4 7 12l10 8zM31 4l10 8-10 8z" /></svg></span>
+      <input type="range" min="0" max="100" value="50" step="1" aria-label={`${m.drag} ${m.draft} / ${m.finished}`} data-compare />
+    </div>
+  </div>
+</section>

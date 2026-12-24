@@ -4,6 +4,8 @@
 // home, and the sounds with their mute button. Without it, each clip link on the home opens the clip file, the bonus
 // clips play from their own controls, every page switch is a normal page load, and the site is silent.
 
+import './opening';
+import './street';
 import { CUE_FILE, hoverAllowed, parseCue, readMuted, soundsFor, writeMuted, type Cue } from './sound-core';
 
 // The bonus levels' clips: each one's play button plays its video inline and steps aside. While it shows, the video's
@@ -27,7 +29,10 @@ function setUpPlayer(button: HTMLButtonElement, video: HTMLVideoElement): void {
 // and its credit line below. Closing it (its button, Escape, or a tap on the dim backdrop) stops and unloads the clip
 // and puts focus back on the link. The click is caught in the capture phase, before the router's handler, which leaves
 // alone a click whose default is already prevented. A click with a modifier key (a new tab, say) is left to the browser.
+// An episode brings its English subtitles, on from the start; the video's own menu turns them off, and the next video keeps
+// that choice.
 let opener: HTMLElement | null = null;
+let subtitles: TextTrackMode = 'showing';
 
 document.addEventListener('click', event => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -39,9 +44,16 @@ document.addEventListener('click', event => {
   opener = link;
   const wide = link.hasAttribute('data-wide');
   dialog.querySelector('.player')!.classList.toggle('wide', wide);
-  [video.width, video.height] = wide ? [1280, 720] : [540, 960];
+  [video.width, video.height] = wide ? [1280, 720] : [720, 1280];
   dialog.querySelector('h2')!.textContent = link.dataset.name ?? '';
   dialog.querySelector('.credits')!.textContent = link.dataset.credit ?? '';
+  video.poster = link.dataset.poster ?? '';
+  if (link.dataset.subtitles) {
+    const track = Object.assign(document.createElement('track'),
+      { kind: 'subtitles', srclang: 'en', label: 'English', src: link.dataset.subtitles, default: true });
+    video.append(track);
+    track.track.mode = subtitles;
+  }
   video.src = link.href;
   dialog.showModal();
   video.play().catch(() => {});   // refused (no gesture, say): its own controls still play it
@@ -60,6 +72,9 @@ document.addEventListener('astro:page-load', () => {
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
     video.pause();
+    const track = video.querySelector('track');
+    if (track) subtitles = track.track.mode;
+    track?.remove();
     video.removeAttribute('src');
     video.load();
     play('close');
@@ -68,8 +83,10 @@ document.addEventListener('astro:page-load', () => {
 });
 
 // One video at a time: one starting pauses every other. play doesn't bubble, so this listens in the capture phase.
-// The site's mute is for its sounds only: a video keeps its own sound.
+// The site's mute is for its sounds only: a video keeps its own sound. The opening's silent scene (video.moving) looks
+// after itself, and never counts as a video playing.
 document.addEventListener('play', event => {
+  if (event.target instanceof Element && event.target.matches('.moving')) return;
   for (const video of document.querySelectorAll('video')) if (video !== event.target) video.pause();
 }, true);
 
@@ -122,7 +139,7 @@ function load(audio: AudioContext, cues: readonly Cue[]) {
 }
 
 /** Whether a video on the page is playing: the interface keeps quiet while one does. */
-const videoPlaying = () => [...document.querySelectorAll('video')].some(v => !v.paused && !v.ended && v.readyState > 2);
+const videoPlaying = () => [...document.querySelectorAll<HTMLVideoElement>('video:not(.moving)')].some(v => !v.paused && !v.ended && v.readyState > 2);
 
 /** Stops the cue that is sounding, with a 15 ms fade so the cut doesn't click. */
 function stopSound() {
@@ -164,7 +181,9 @@ function play(cue: Cue) {
 }
 
 // A cue still sounding stops as a video starts, so it never runs over the video's own opening sound.
-document.addEventListener('playing', stopSound, true);
+document.addEventListener('playing', event => {
+  if (!(event.target instanceof Element && event.target.matches('.moving'))) stopSound();
+}, true);
 
 /** Shows each mute button and sets it to the muted state: for the first page and after every page switch. */
 function showMute() {

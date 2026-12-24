@@ -53,10 +53,11 @@ test("the budget counts what it should: a bonus level includes its clips' poster
   expect(pageWeight('dist/lamplight-pixels/index.html').counted).toContain('/shorts/the-pool.webp');
 });
 
-test("the home's first download holds its opening picture and no game font (22 Dec 2026: no new font files)", () => {
+test("the home's first download holds its opening picture, one game font for the street's signs, and no other picture or video", () => {
   const { counted } = pageWeight('dist/index.html');
-  expect(counted).toContain('/home/sunset.webp');
-  expect(counted.filter(u => /\.(ttf|otf|woff2?)$/i.test(u))).toEqual([]);
+  expect(counted).toContain('/street/opening.webp');
+  expect(counted.filter(u => /\.(ttf|otf|woff2?)$/i.test(u))).toHaveLength(1);
+  expect(counted.filter(u => /^\/(episodes|making|home|shorts)\/|\.mp4$/.test(u))).toEqual([]);
 });
 
 test(`every page's first download is ${LIMIT.toLocaleString('en-US')} bytes or less`, () => {

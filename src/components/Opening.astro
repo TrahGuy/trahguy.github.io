@@ -1,0 +1,39 @@
+---
+// The opening, like a movie: Tito Baloy and Isko at the store at night, his title, his name, one sentence and two ways
+// on. The still comes first, always; src/scripts/opening.ts lays the silent moving scene over it once the page has
+// loaded, unless the visitor asked for less motion or data, or the connection is slow. A phone gets a tighter crop.
+import MuteButton from './MuteButton.astro';
+import { lengthLabel } from '../content/clip';
+import { opening, show } from '../content/episodes';
+import { inputs } from '../content/inputs';
+---
+
+<section class="opening" id="top" aria-labelledby="headline">
+  <div class="scene">
+    <picture>
+      <source media="(max-width: 699px), (max-aspect-ratio: 5/4)" srcset="/street/opening-phone.webp" width="1068" height="880" />
+      <img src="/street/opening.webp" width="1920" height="1080" fetchpriority="high" alt={opening.alt} />
+    </picture>
+    <video class="moving" muted loop playsinline preload="none" width="1920" height="1080" aria-hidden="true" tabindex="-1"
+      data-wide={opening.scene.wide} data-phone={opening.scene.phone}></video>
+  </div>
+  <header class="bar">
+    <a class="signature" href="#top">Michael Romero</a>
+    <nav aria-label="Main"><a href="#episodes">Episodes</a><a href="#process">How it’s made</a><a href="#work">More work</a><a href="#contact">Contact</a></nav>
+    <MuteButton plain />
+  </header>
+  <div class="title">
+    <p class="credit">{opening.role}</p>
+    <h1 id="headline">Michael <em>Romero</em></h1>
+    <p class="says">{opening.line}</p>
+    <div class="go">
+      <a class="trailer" href="/episodes/trailer.mp4" data-clip="trailer" data-name={`${show.name} ${show.starring}`} data-credit={show.credit}
+        data-poster="/episodes/trailer.webp" data-subtitles="/episodes/trailer.en.vtt" data-cue="open" data-astro-prefetch="false">
+        <svg aria-hidden="true"><use href="#i-play" /></svg>{opening.trailer} <span>· {lengthLabel(opening.trailerSeconds)}</span></a>
+      <a class="write" href={`mailto:${inputs.email}`}>{opening.write}</a>
+    </div>
+  </div>
+  <button type="button" class="hold" data-hold aria-pressed="false" aria-label={opening.pause} hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" /><path class="go-on" d="M8 4.6 19 12 8 19.4z" /></svg>
+  </button>
+</section>

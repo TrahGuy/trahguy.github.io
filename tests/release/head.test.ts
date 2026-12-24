@@ -7,11 +7,11 @@ import { loadPage, resolveDist, SITE } from './helpers';
 const pages = [
   {
     path: '/',
-    title: 'Michael Romero · Short-form video producer',
-    ogTitle: 'Short-form video producer',
-    description: 'Short-form video producer: I run animated series for YouTube Shorts, from the first brief through publishing. Plus three Roblox projects, Oct to Dec 2026.',
-    ogImage: '/og/michael-romero-video-producer.jpg',
-    ogImageAlt: 'Michael Romero, Short-form Video Producer, beside a pixel-art street at sunset with a man in a dark suit on the sidewalk',
+    title: 'Michael Romero · AI Animation Producer',
+    ogTitle: 'AI Animation Producer',
+    description: 'AI animation producer in the Philippines. I direct animated series with the same characters in every episode, from the first idea to the final cut.',
+    ogImage: '/og/kaya-pala-street.jpg',
+    ogImageAlt: 'Michael Romero, AI Animation Producer, beside Tito Baloy, who boasts with one finger up at a store at night while Isko looks at him sideways',
   },
   // The level pages: each preview shows its project's first still, and says what it shows in that still's words.
   {

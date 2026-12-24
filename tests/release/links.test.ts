@@ -60,16 +60,19 @@ test('fragment links land on an element', () => {
   }
 });
 
-test('the site links out to exactly three places: his email, his profile and the YouTube channel', () => {
+const KAYA_PALA = 'https://www.facebook.com/titobaloykayapala/';   // the show's page, from his approved copy (23 Dec 2026)
+
+test('the site links out to exactly four places: his email, his profile, the YouTube channel and the Kaya Pala page', () => {
   const out = new Set<string>();
   for (const f of distHtmlFiles()) for (const a of parse(read(f)).querySelectorAll('a[href]')) {
     const href = a.getAttribute('href')!;
     if (/^(https?:|mailto:)/i.test(href) && !href.startsWith(SITE)) out.add(href);
   }
   expect([...out].sort()).toEqual([`mailto:${inputs.email}`, String(inputs.oljProfileUrl),
-    'https://www.youtube.com/@lamplightpixels'].sort());
+    'https://www.youtube.com/@lamplightpixels', KAYA_PALA].sort());
 });
 
-test('no page mentions Facebook: that page was renamed and is a different show now', () => {
-  for (const f of distHtmlFiles()) expect(read(f), f).not.toMatch(/facebook/i);
+test("Facebook appears once on the site: the home's one link to the Kaya Pala page, by its address", () => {
+  // The older link went to a page that was renamed and is a different show now (removed 24 Dec 2026).
+  for (const f of distHtmlFiles()) expect([f, read(f).match(/[^"\s>]*facebook[^"\s<]*/gi) ?? []]).toEqual([f, f === 'dist/index.html' ? [KAYA_PALA] : []]);
 });

@@ -1,7 +1,8 @@
-// The home page as approved on 22 Dec 2026, read from the built page: its opening screen, Pick a Blip's dated
-// results, the selected work, how a series runs, Lamplight Pixels, the Roblox games, the contact and the player. The
-// words are the approved ones, typed here on purpose: a change to them should fail until it is approved.
+// The home page, tier 5, read from the built page: the opening, the street of episodes, one scene from draft to
+// finished, the dated results, what he can do, the older work, the contact and the player. The words are those of his
+// copy (23 and 24 Dec 2026), typed here on purpose: a change to them should fail until it is approved.
 import { parse, type HTMLElement } from 'node-html-parser';
+import { episodes } from '../../src/content/episodes';
 import { clips } from '../../src/content/home';
 import { inputs } from '../../src/content/inputs';
 import { levels } from '../../src/content/levels';
@@ -16,111 +17,112 @@ beforeAll(() => {
   doc = loadPage('/');
 });
 
-test('the opening screen: his role, his name as the page\'s one h1, and the line under it', () => {
+test("the opening: his title, his name as the page's one h1, and the sentence he chose (23 Dec 2026)", () => {
   expect(texts('h1')).toEqual(['Michael Romero']);
-  expect(text('.hero .role')).toBe('Short-form video producer');   // the stylesheet shows it in capitals
-  expect(text('.hero .lede'))
-    .toBe('I produce animated series for YouTube Shorts. I set the look, direct AI production and review every cut before I publish.');
+  expect(text('.opening .credit')).toBe('AI Animation Producer');   // the stylesheet shows it in capitals
+  expect(text('.opening .says')).toBe('I direct, AI builds, and the same characters come back in every episode.');
 });
 
-test("the opening screen's two buttons: Play Lamplight Pixels with its length, then Selected work", () => {
-  const [watch, down] = doc.querySelectorAll('.hero .actions a');
-  expect([normalize(watch.text), watch.getAttribute('aria-label'), watch.getAttribute('href')]).toEqual(['Play Lamplight Pixels 0:12',
-    'Play Lamplight Pixels: The ice cream truck plays its song at sunset (0:12)', '/shorts/ice-cream-truck.mp4']);
-  expect([...link(down), down.getAttribute('aria-label')]).toEqual(['Selected work', '#work', 'Selected work']);
+test("the opening's two ways on: Play the trailer with its length, then Write to me", () => {
+  expect(doc.querySelectorAll('.opening .go a').map(a => normalize(a.text))).toEqual(['Play the trailer · 0:30', 'Write to me']);
+  expect(doc.querySelector('.opening .write')!.getAttribute('href')).toBe('mailto:maykelromero95@gmail.com');
 });
 
-test("the Pick a Blip card: the channel's views with their dates, and a thumbnail that plays the top Short", () => {
-  const card = doc.querySelector('.hero aside.proof')!;
-  expect(card.getAttribute('aria-label')).toBe('Pick a Blip result');
-  expect(link(card.querySelector('a.result')!)).toEqual(['Pick a Blip / YouTube 45.5K channel views Nov 23 – Dec 20, 2026', '#blip']);
-  const thumb = card.querySelector('a.proofplay')!;
-  expect([thumb.getAttribute('aria-label'), thumb.getAttribute('href')])
-    .toEqual(['Play Never Paint a Fake Door, the top Pick a Blip Short (0:09)', '/shorts/blip-fake-door.mp4']);
-});
-
-test('the skip link comes first, then the top bar: his name, Videos, Games, Process, Contact and the sound switch', () => {
-  expect(link(doc.querySelector('a, button')!)).toEqual(['Skip to videos', '#blip']);
-  const bar = doc.querySelector('.hero header')!;
-  expect(bar.querySelectorAll('a').map(link)).toEqual([['Michael Romero', '#top'], ['Videos', '#blip'], ['Games', '#games'],
-    ['Process', '#process'], ['Contact', '#contact']]);
-  expect(bar.querySelector('a.reach')!.getAttribute('aria-label')).toBe('Contact Michael');
+test('the skip link comes first, then the top bar: his name, Episodes, How it’s made, More work, Contact and the sound switch', () => {
+  expect(link(doc.querySelector('a, button')!)).toEqual(['Skip to videos', '#episodes']);
+  const bar = doc.querySelector('.opening header')!;
+  expect(bar.querySelectorAll('a').map(link)).toEqual([['Michael Romero', '#top'], ['Episodes', '#episodes'],
+    ['How it’s made', '#process'], ['More work', '#work'], ['Contact', '#contact']]);
   expect(bar.querySelectorAll('button[data-mute]')).toHaveLength(1);
 });
 
+test('the street: the show, what its name means, and the way past it', () => {
+  expect(['.gate h2', '.gate .meaning', '.gate .about'].map(text)).toEqual(['Kaya Pala, starring Tito Baloy', 'Kaya pala means: so that’s why!',
+    'Tito Baloy is wrong about everything. A calm narrator sets him right, and you learn something true in about a minute.']);
+  expect(link(doc.querySelector('.street .skipstreet')!)).toEqual(['Skip the street', '#process']);
+});
+
+test("the street's six places, in order, each with its sign, both titles, what it teaches and its length", () => {
+  const place = (e: HTMLElement) => ['.sign', '.en', '.tl', '.learn', '.runs'].map(s => normalize(e.querySelector(s)!.text));
+  expect(doc.querySelectorAll('.street .place').map(place)).toEqual([
+    ['Beach', 'I’m Stronger Than the Sea!', 'Mas malakas ako sa dagat!', 'What to do when a rip current pulls you out.', '1:00'],
+    ['Elevator', 'We’re Running Out of Air!', 'Mauubusan tayo ng hangin!', 'What to do when you’re stuck in an elevator.', '1:01'],
+    ['Jeepney', 'Somebody Pushed Me!', 'May tumulak sa’kin!', 'Why you fall forward when the driver brakes.', '1:14'],
+    ['Quicksand', 'Pull Me Out!', 'Hilahin mo ’ko!', 'How to get out of quicksand.', '1:00'],
+    ['Videoke', 'I Have the Voice of an Angel!', 'Boses anghel ako!', 'Why your voice sounds different in a recording.', '1:23'],
+    ['Desert', 'We’re in the Sahara!', 'Nasa Sahara na tayo!', 'How leaves in a plastic bag give you a little water.', '1:01'],
+  ]);
+  expect(doc.querySelectorAll('.street .place a').map(a => a.getAttribute('aria-label'))).toEqual([
+    'Play I’m Stronger Than the Sea! (1:00)', 'Play We’re Running Out of Air! (1:01)', 'Play Somebody Pushed Me! (1:14)',
+    'Play Pull Me Out! (1:00)', 'Play I Have the Voice of an Angel! (1:23)', 'Play We’re in the Sahara! (1:01)']);
+  for (const e of doc.querySelectorAll('.street .tl')) expect(e.getAttribute('lang')).toBe('tl');   // read out as Tagalog
+});
+
 test('the blocks come in the approved order, with the contact as the page footer', () => {
-  expect(doc.querySelectorAll('main > section').map(s => s.id)).toEqual(['top', 'blip', 'work', 'process', 'lamplight', 'games']);
+  expect(doc.querySelectorAll('main > section').map(s => s.id)).toEqual(['top', 'episodes', 'process', 'results', 'skills', 'work']);
   expect(doc.querySelectorAll('body > footer').map(f => f.id)).toEqual(['contact']);
 });
 
-test('Pick a Blip: the story, his part, three numbers with their labels and dates, and two clips', () => {
-  const s = doc.querySelector('#blip')!;
-  expect(normalize(s.querySelector('h2')!.text)).toBe('Pick a Blip');
-  expect(normalize(s.querySelector('.label')!.text)).toBe('Series spotlight / YouTube Shorts');
-  expect(s.querySelectorAll('.caseCopy > p').map(p => normalize(p.text))).toEqual([
-    'A fox paints a fake door on a brick wall and waits for his friend to walk into it. The prank drew 28.5K views in 28 days, making it my top Short for that period.',
-    'I write the briefs and direct Claude Code to animate the same cast across episodes. I review the timing of the jokes, voices and sound effects before I approve each cut.',
-  ]);
-  expect(s.querySelectorAll('.stats > div').map(d => [normalize(d.querySelector('strong')!.text), normalize(d.querySelector('span')!.text)]))
-    .toEqual([['45.5K', 'Channel views'], ['28.5K', 'Top Short views'], ['59.8%', 'Stayed to watch, all Shorts']]);
-  expect(normalize(s.querySelector('.source')!.text)).toBe('All three from YouTube Studio, Nov 23 – Dec 20, 2026. “Stayed to watch” is the share of Shorts views that weren’t swiped away. It isn’t a completion rate.');
-  expect(s.querySelectorAll('.pair a.shot').map(a => [a.getAttribute('data-clip'), normalize(a.text), a.getAttribute('aria-label')]))
-    .toEqual([['door', '0:09 Never Paint a Fake Door', 'Play Never Paint a Fake Door (0:09)'],
-      ['blip', '0:11 Freeze Dance Detective', 'Play Freeze Dance Detective (0:11)']]);
-});
-
-test('Selected work: All videos, then three clips, each with its series and kind', () => {
-  const s = doc.querySelector('#work')!;
-  expect(normalize(s.querySelector('h2')!.text)).toBe('Selected work');
-  expect(link(s.querySelector('a.textlink')!)).toEqual(['All videos', '/ai-videos/']);
-  expect(s.querySelectorAll('a.shot').map(a => [a.getAttribute('data-clip'), normalize(a.text)])).toEqual([
-    ['greenhouse', '0:33 Lamplight Pixels / Cozy build Build a greenhouse with no heater'],
-    ['slice', '0:12 Pick a Blip / Gag The Last Slice'],
-    ['street', '0:05 3D stage tests / No sound Street scene'],
-  ]);
-});
-
-test("How I run a series: the sentence, then seven steps, each his or the AI's", () => {
+test('from draft to finished: what the slider shows, then his three notes and what each one changed', () => {
   const s = doc.querySelector('#process')!;
-  expect([normalize(s.querySelector('.label')!.text), normalize(s.querySelector('h2')!.text)]).toEqual(['Process', 'How I run a series']);
-  expect(s.querySelectorAll('p').map(p => normalize(p.text))).toEqual(["I make videos by directing Claude Code. I write the brief and set the look, it writes and runs the code that draws, animates and assembles each video, and I check every cut and send it back until it's right."]);
-  expect(s.querySelectorAll('ol.steps li').map(li => [normalize(li.querySelector('b')!.text), normalize(li.querySelector('.what')!.text),
-    normalize(li.querySelector('.who')!.text)])).toEqual([
-    ['1', 'Write the brief: the idea, the look, the format', 'ME'],
-    ['2', 'Write the code that builds the scene and the animation', 'AI'],
-    ['3', 'Render the frames, voices, captions and sound', 'AI'],
-    ['4', 'Watch every cut and send back notes', 'ME'],
-    ['5', 'Fix and render again', 'AI'],
-    ['6', 'Approve the final cut', 'ME'],
-    ['7', 'Publish it and track how it performs', 'ME'],
+  expect(normalize(s.querySelector('h2')!.text)).toBe('From draft to finished');
+  expect(normalize(s.querySelector('.lead')!.text)).toBe('Drag to compare. Claude Code builds each scene to my direction. I watch, listen and send it back until it’s right.');
+  expect(normalize(s.querySelector('h3')!.text)).toBe('Three notes I gave:');
+  expect(s.querySelectorAll('.notes li').map(li => ['b', 'span'].map(e => normalize(li.querySelector(e)!.text)))).toEqual([
+    ['“The accent sounds off.”', 'Two finished episodes got new voices.'],
+    ['“‘Dose’ sounds like ‘dos’.”', 'Twelve was being heard as two, so the line was voiced again.'],
+    ['“Show his strength.”', 'A meter drains while Tito does the wrong thing, so the lesson works even with the sound off.'],
+  ]);
+  expect(s.querySelectorAll('figure').map(f => [normalize(f.querySelector('figcaption')!.text), f.querySelector('img')!.getAttribute('src')]))
+    .toEqual([['Rough draft', '/making/draft.webp'], ['Finished', '/making/final.webp']]);
+  const slider = s.querySelector('input[type=range]')!;   // the browser's own control, so the arrow keys move it
+  expect(['min', 'max', 'value', 'aria-label'].map(a => slider.getAttribute(a))).toEqual(['0', '100', '50', 'Drag to compare. Rough draft / Finished']);
+});
+
+test('the results: one number, what it counts, and where and when it was read', () => {
+  expect([text('#results h2'), ...texts('#results p')]).toEqual(['45.5K channel views', 'Pick a Blip, my animal comedy on YouTube Shorts',
+    'YouTube Studio, Nov 23 – Dec 20, 2026.']);
+  // His page's follower count and the other apps' numbers stay off the site.
+  expect(normalize(doc.text)).not.toMatch(/25\s?K|follower/i);
+});
+
+test("what he can do, in the resume's words, each linked to the part of the page that shows it", () => {
+  const s = doc.querySelector('#skills')!;
+  expect(normalize(s.querySelector('h2')!.text)).toBe('What I can do');
+  expect(s.querySelectorAll('li').map(li => [normalize(li.querySelector('h3')!.text), normalize(li.querySelector('p')!.text)])).toEqual([
+    ['Video', 'Creative direction, episode briefs, review notes, quality control, short-form editing'],
+    ['AI production', 'Video workflows with Claude Code, AI voiceovers'],
+    ['Channels', 'YouTube publishing, social media management, thumbnails with AI image tools'],
+    ['Roblox', 'Game design, playtesting, Luau with AI coding assistants'],
+  ]);
+  expect(s.querySelectorAll('a').map(a => a.getAttribute('href'))).toEqual(['#episodes', '#process', '#results', '#games']);
+  expect(normalize(s.querySelectorAll('a')[2].text)).toBe('YouTube publishing');   // the results prove that part only
+  expect(normalize(s.querySelector('.english')!.text)).toBe('English: C1 (Advanced)');
+});
+
+test('more work: three series, each with its line, its page and two clips', () => {
+  const s = doc.querySelector('#work')!;
+  expect(normalize(s.querySelector('h2')!.text)).toBe('More work');
+  expect(s.querySelectorAll('article').map(a => [...link(a.querySelector('h3 a')!), normalize(a.querySelector('p')!.text)])).toEqual([
+    ['Pick a Blip', '/ai-videos/#pick-a-blip', 'Animal comedy with the same four characters in every episode'],
+    ['Lamplight Pixels', '/lamplight-pixels/', 'Pixel-art stories'],
+    ['Claude Code videos', '/ai-videos/', 'Short pieces and 3D tests'],
+  ]);
+  expect(s.querySelectorAll('a.shot').map(a => [a.getAttribute('data-clip'), a.getAttribute('aria-label'), normalize(a.text)])).toEqual([
+    ['door', 'Play Never Paint a Fake Door (0:09)', '0:09'], ['blip', 'Play Freeze Dance Detective (0:11)', '0:11'],
+    ['pool', 'Play Stay One Year: The Pool (1:16)', '1:16'], ['greenhouse', 'Play Build a greenhouse with no heater (0:33)', '0:33'],
+    ['slice', 'Play The Last Slice (0:12)', '0:12'], ['street', 'Play Street scene (0:05)', '0:05'],
   ]);
 });
 
-test("Lamplight Pixels: the premise, his part, two dated numbers, See all four Shorts, and The Pool's card", () => {
-  const s = doc.querySelector('#lamplight')!;
-  expect([normalize(s.querySelector('.label')!.text), normalize(s.querySelector('h2')!.text)])
-    .toEqual(['Story Shorts / YouTube', 'Lamplight Pixels']);
-  expect(s.querySelectorAll('.caseCopy > p').map(p => normalize(p.text))).toEqual([
-    'What if you spent a year at a swimming pool where it’s always 3 AM? That’s the premise of The Pool, one of 28 Shorts I published on my channel by December 12, 2026.',
-    'I set the format and visual style. AI agents write and render each Short from my brief. I review the cuts, request changes, publish the final version and track how viewers respond.',
-  ]);
-  expect(s.querySelectorAll('.stats > div').map(d => normalize(d.text)))
-    .toEqual(['1.4K Views on The Pool Dec 12, 2026', '68.5% Stayed to watch The Pool Nov 2026']);
-  expect(link(s.querySelector('a.textlink')!)).toEqual(['See all four Shorts', '/lamplight-pixels/']);
-  const pool = s.querySelector('a.pool')!;
-  expect([pool.getAttribute('aria-label'), normalize(pool.text), pool.getAttribute('href')])
-    .toEqual(['Play Stay One Year: The Pool (1:16)', 'The Pool 1:16', '/shorts/the-pool.mp4']);
-});
-
-test("Roblox games: the reel's button, then each game's card leading to its page with its credit line", () => {
+test("Roblox games: the reel's button, then each game leading to its page", () => {
   const s = doc.querySelector('#games')!;
-  expect(normalize(s.querySelector('h2')!.text)).toBe('Roblox games');
+  expect(normalize(s.querySelector('h3')!.text)).toBe('Roblox games');
   const reel = s.querySelector('a[data-clip="reel"]')!;
   expect([normalize(reel.text), reel.getAttribute('href'), reel.hasAttribute('data-wide')]).toEqual(['Game reel · 0:43', '/reel/reel-720p.mp4', true]);
-  expect(s.querySelectorAll('.shots a.shot').map(a => [a.getAttribute('href'), normalize(a.querySelector('.minor')!.text),
-    normalize(a.querySelector('.name')!.text), a.querySelector('img')!.getAttribute('alt')]))
-    .toEqual(levels.map(l => [l.path, l.tileLine, l.tileTitle, l.project.media[0].alt]));
-  expect(levels.map(l => l.tileLine)).toEqual(['Built end to end · Oct 2026', '49 minigames · Nov to Dec 2026', "My part of a live game's update · Oct to Nov 2026"]);
+  expect(s.querySelectorAll('li a').map(a => [a.getAttribute('href'), normalize(a.text), a.querySelector('img')!.getAttribute('alt')]))
+    .toEqual(levels.map(l => [l.path, l.tileTitle, l.project.media[0].alt]));
+  expect(levels.map(l => l.tileTitle)).toEqual(['Steal a Sprout', 'Happy Duck Arcade', 'Office Mayhem update']);
 });
 
 test('the player: one dialog whose video waits for a tap, and every clip link carries its file, name and credit', () => {
@@ -129,7 +131,7 @@ test('the player: one dialog whose video waits for a tap, and every clip link ca
   const v = players[0].querySelector('video')!;
   expect([v.hasAttribute('controls'), v.hasAttribute('playsinline'), v.hasAttribute('autoplay'), v.getAttribute('preload'),
     v.hasAttribute('src'), v.querySelectorAll('source').length]).toEqual([true, true, false, 'none', false, 0]);
-  const links = doc.querySelectorAll('a[data-clip]');
+  const links = doc.querySelectorAll('a[data-clip]:not([data-subtitles])');
   expect(new Set(links.map(a => a.getAttribute('data-clip')))).toEqual(new Set(Object.keys(clips)));
   for (const a of links) {
     const c = clips[a.getAttribute('data-clip') as keyof typeof clips];
@@ -139,9 +141,33 @@ test('the player: one dialog whose video waits for a tap, and every clip link ca
   }
 });
 
+test('the trailer and the six episodes open in the player with their English subtitles and what he did', () => {
+  const links = doc.querySelectorAll('a[data-subtitles]');
+  expect(links.map(a => [a.getAttribute('data-clip'), a.getAttribute('data-name')])).toEqual([
+    ['trailer', 'Kaya Pala, starring Tito Baloy'], ...episodes.map(e => [e.slug, e.title])]);
+  expect(episodes).toHaveLength(6);
+  for (const a of links) {
+    const slug = a.getAttribute('data-clip');
+    expect(['href', 'data-subtitles', 'data-credit', 'data-cue', 'data-astro-prefetch'].map(n => a.getAttribute(n))).toEqual([
+      `/episodes/${slug}.mp4`, `/episodes/${slug}.en.vtt`,
+      'In Tagalog with English subtitles. The voices are AI voices. I directed it and approved the final cut.', 'open', 'false']);
+    const poster = a.getAttribute('data-poster');
+    expect(poster).toBe(`/episodes/${slug}.webp`);
+    for (const file of [a.getAttribute('href')!, a.getAttribute('data-subtitles')!, poster!]) expect(resolveDist(file), file).not.toBeNull();
+  }
+});
+
+test("the opening's moving scene is silent, hidden from screen readers and waits for the script; its pause button too", () => {
+  const v = doc.querySelector('.opening video')!;
+  expect(['muted', 'loop', 'playsinline', 'autoplay', 'src', 'controls'].map(a => v.hasAttribute(a))).toEqual([true, true, true, false, false, false]);
+  expect([v.getAttribute('preload'), v.getAttribute('aria-hidden')]).toEqual(['none', 'true']);
+  for (const a of ['data-wide', 'data-phone']) expect(resolveDist(v.getAttribute(a)!), a).not.toBeNull();
+  const hold = doc.querySelector('.opening button[data-hold]')!;
+  expect([hold.hasAttribute('hidden'), hold.getAttribute('aria-label')]).toEqual([true, 'Pause the moving picture']);
+});
+
 test("the player's credit lines, as approved; the reel keeps its disclosure word for word", () => {
   expect(Object.fromEntries(Object.entries(clips).map(([k, c]) => [k, `${c.name} | ${c.credit}`]))).toEqual({
-    sunset: 'The ice cream truck plays its song at sunset. | Lamplight Pixels · I set the look and briefed AI agents to write and render this pixel-art Short. I reviewed and published the cut.',
     door: 'Never Paint a Fake Door | Pick a Blip · 28.5K views on this Short from Nov 23 to Dec 20, 2026. I briefed the animation, reviewed the timing and approved the cut.',
     blip: 'Freeze Dance Detective | Pick a Blip · A dance-floor puzzle with a replay. I directed Claude Code and reviewed the animation and timing.',
     slice: 'The Last Slice | Pick a Blip · All four voices in one kitchen scene. I directed Claude Code and reviewed each cut.',
@@ -152,16 +178,20 @@ test("the player's credit lines, as approved; the reel keeps its disclosure word
   });
 });
 
-test('the numbers show as words only: every picture on the page is a clip still or a game picture', () => {
-  for (const img of doc.querySelectorAll('img')) expect(img.getAttribute('src')).toMatch(/^\/(home|shorts|_astro)\//);
-  for (const source of doc.querySelectorAll('picture source')) expect(source.getAttribute('srcset')).toMatch(/^\/(home|_astro)\//);
+test('the numbers show as words only: every picture on the page is a still, a game picture or his photo', () => {
+  for (const img of doc.querySelectorAll('img')) expect(img.getAttribute('src')).toMatch(/^\/(home|shorts|street|episodes|making|_astro)\//);
+  for (const source of doc.querySelectorAll('picture source')) expect(source.getAttribute('srcset')).toMatch(/^\/(street|_astro)\//);
 });
 
-test('the contact: the heading, his email, his OnlineJobs.ph profile, his resume, and Back to top', () => {
+test('the contact: his photo, the question, when he is free, the button with his email, three links, and Back to top', () => {
   const f = doc.querySelector('footer#contact')!;
-  expect([normalize(f.querySelector('.label')!.text), normalize(f.querySelector('h2')!.text)]).toEqual(['Michael Romero / Philippines', 'Planning a series?']);
-  expect(f.querySelectorAll('a').map(link)).toEqual([[inputs.email, `mailto:${inputs.email}`],
-    ['My OnlineJobs.ph profile', inputs.oljProfileUrl], ['Download my resume (PDF)', '/resume/Michael-Romero-Resume.pdf'], ['Back to top ↑', '#top']]);
+  expect([normalize(f.querySelector('h2')!.text), normalize(f.querySelector('.when')!.text)])
+    .toEqual(['Need someone to run an animated series?', 'Available part-time or full-time · Philippines (UTC+8)']);
+  expect(f.querySelectorAll('img').map(i => [i.getAttribute('src'), i.getAttribute('alt')]))
+    .toEqual([['/home/photo.webp', 'Michael Romero, smiling, in a white shirt, a dark vest and a tie']]);
+  expect(f.querySelectorAll('a').map(link)).toEqual([[`Write to me ${inputs.email}`, `mailto:${inputs.email}`],
+    ['My OnlineJobs.ph profile', inputs.oljProfileUrl], ['Download my resume (PDF)', '/resume/Michael-Romero-Resume.pdf'],
+    ['Kaya Pala page', 'https://www.facebook.com/titobaloykayapala/'], ['Back to top ↑', '#top']]);
 });
 
 test("the level pages' top bar keeps his name, and leads to the home's Games section", () => {
@@ -193,7 +223,8 @@ test('the contact links keep their words on every page: the email itself, the pr
     const c = parse(read(f)).querySelector('#contact')!;
     const words = [`mailto:${inputs.email}`, String(inputs.oljProfileUrl), '/resume/Michael-Romero-Resume.pdf']
       .map(h => normalize(c.querySelector(`a[href="${h}"]`)!.text));
-    expect([f, words]).toEqual([f, ['maykelromero95@gmail.com', 'My OnlineJobs.ph profile', 'Download my resume (PDF)']]);
+    const email = f === 'dist/index.html' ? 'Write to me maykelromero95@gmail.com' : 'maykelromero95@gmail.com';   // the home's is a button
+    expect([f, words]).toEqual([f, [email, 'My OnlineJobs.ph profile', 'Download my resume (PDF)']]);
   }
 });
 

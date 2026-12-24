@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import sharp from 'sharp';
 import { bonus } from '../../src/content/bonus';
+import { episodes, opening } from '../../src/content/episodes';
 import { clips } from '../../src/content/home';
 import { inputs } from '../../src/content/inputs';
 import { projects, type Media } from '../../src/content/projects';
@@ -146,6 +147,73 @@ test("its poster is a 540 × 960 WebP of 36,000 B or less from the full 1080 × 
   expect(await dims('src/og-source/ai-videos/blip-fake-door.png')).toEqual([1080, 1920]);
   for (const f of ['public/home/sunset.webp', 'public/home/sunset-phone.webp', 'public/home/pool.webp'])
     expect([(await sharp(f).metadata()).format, ...(await dims(f))], f).toEqual(['webp', 540, 960]);
+  expect(await dims('public/home/pool-small.webp')).toEqual([360, 640]);   // the same still, small, for its tile
+});
+
+// Kaya Pala Street (tier 5): the episodes, their subtitles and posters, the slider's pair, the opening and his photo.
+/** The cues of a .vtt: when each starts and ends, in seconds, its settings and its words. */
+const cuesOf = (file: string) => [...readFileSync(file, 'utf8').replace(/\r/g, '').matchAll(/^([\d:.]+) --> ([\d:.]+)(.*)\n((?:.+\n?)+)/gm)]
+  .map(([, from, to, settings, words]) => ({ from: clock(from), to: clock(to), settings: settings.trim(), words: words.trim() }));
+const clock = (t: string) => t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+
+test('each episode is a 720 × 1280 faststart H.264 MP4 with sound, 15,000,000 B or less, as long as its label says', () => {
+  expect(episodes).toHaveLength(6);
+  for (const e of [...episodes, { slug: 'trailer', seconds: opening.trailerSeconds }]) {
+    const f = `public/episodes/${e.slug}.mp4`, p = ffprobe(f), atoms = topLevelAtoms(f);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(15_000_000);
+    expect([p.width, p.height, p.vcodec, p.acodec], f).toEqual([720, 1280, 'h264', 'aac']);
+    expect(Math.round(p.duration), f).toBe(e.seconds);
+    expect(atoms.indexOf('moov'), f).toBeGreaterThanOrEqual(0);
+    expect(atoms.indexOf('moov'), f).toBeLessThan(atoms.indexOf('mdat'));
+  }
+});
+
+test('each episode has English subtitles: in order, inside the video, never two at once, and low in the picture', () => {
+  for (const slug of [...episodes.map(e => e.slug), 'trailer']) {
+    const f = `public/episodes/${slug}.en.vtt`, cues = cuesOf(f), { duration } = ffprobe(`public/episodes/${slug}.mp4`);
+    expect(readFileSync(f, 'utf8').startsWith('WEBVTT'), f).toBe(true);
+    expect(cues.length, f).toBeGreaterThan(5);
+    cues.forEach((c, i) => {
+      expect(c.from, `${f}: ${c.words}`).toBeGreaterThanOrEqual(i ? cues[i - 1].to : 0);
+      expect(c.to, `${f}: ${c.words}`).toBeGreaterThan(c.from);
+      expect(c.settings, `${f}: ${c.words}`).toContain('line:80%');   // clear of the Tagalog captions in the picture
+    });
+    expect(cues.at(-1)!.to, f).toBeLessThanOrEqual(duration + 0.05);
+  }
+});
+
+test('the episode posters, the slider pair and his photo have their sizes', async () => {
+  for (const slug of [...episodes.map(e => e.slug), 'trailer']) {
+    const f = `public/episodes/${slug}.webp`;
+    expect([(await sharp(f).metadata()).format, ...(await dims(f))], f).toEqual(['webp', 720, 1280]);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(100_000);
+  }
+  for (const f of ['public/making/draft.webp', 'public/making/final.webp']) {
+    expect([(await sharp(f).metadata()).format, ...(await dims(f))], f).toEqual(['webp', 1080, 1920]);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(350_000);
+  }
+  expect(await dims('public/home/photo.webp')).toEqual([560, 700]);
+  expect(statSync('public/home/photo.webp').size).toBeLessThanOrEqual(60_000);
+});
+
+test("the opening's moving scene is a small silent faststart H.264 MP4", () => {
+  for (const f of new Set(Object.values(opening.scene).map(u => `public${u}`))) {
+    const p = ffprobe(f), atoms = topLevelAtoms(f);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(2_500_000);
+    expect([p.vcodec, p.acodec], f).toEqual(['h264', null]);
+    expect(atoms.indexOf('moov'), f).toBeLessThan(atoms.indexOf('mdat'));
+  }
+});
+
+test("each of the opening's stills is its scene's own first frame, so nothing jumps when it starts to move", async () => {
+  for (const [still, scene] of [['opening.webp', opening.scene.wide], ['opening-phone.webp', opening.scene.phone]]) {
+    const { width, height } = ffprobe(`public${scene}`);
+    expect(await dims(`public/street/${still}`), still).toEqual([width, height]);
+    const frame = execFileSync('ffmpeg', ['-v', 'error', '-i', `public${scene}`, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 1 << 26 });
+    const grey = (input: string | Buffer) => sharp(input).resize(160).greyscale().raw().toBuffer();
+    const [a, b] = await Promise.all([grey(`public/street/${still}`), grey(frame)]);
+    expect(a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length, still).toBeLessThan(5);   // of 255: 3.2 and 3.6 as made; 10 or more half a second in
+  }
 });
 
 test('the second strip: four frames side by side, at most 1600 px wide, and its alt texts say what they show', async () => {
@@ -155,14 +223,13 @@ test('the second strip: four frames side by side, at most 1600 px wide, and its 
   for (const alt of [bonus2.stripAlt, bonus2.ogImageAlt]) expect(alt.split(' ').length, alt).toBeGreaterThanOrEqual(5);
 });
 
-test("the home's link preview: 1200 × 630, 300,000 B or less, dark behind the name and bright at the sunset", async () => {
-  const f = 'public/og/michael-romero-video-producer.jpg';
-  expect(await dims(f)).toEqual([1200, 630]);
-  expect(statSync(f).size).toBeLessThanOrEqual(300_000);
-  const light = async (left: number, top: number) =>
-    (await sharp(await sharp(f).extract({ left, top, width: 40, height: 40 }).png().toBuffer()).greyscale().stats()).channels[0].mean;
-  expect(await light(0, 0)).toBeLessThan(40);
-  expect(await light(735, 270)).toBeGreaterThan(180);
+test("the home's link preview: 1200 × 630, 300,000 B or less, dark behind the name; the one before it stays served", async () => {
+  for (const f of ['public/og/kaya-pala-street.jpg', 'public/og/michael-romero-video-producer.jpg']) {
+    expect(await dims(f), f).toEqual([1200, 630]);
+    expect(statSync(f).size, f).toBeLessThanOrEqual(300_000);
+    const corner = await sharp(await sharp(f).extract({ left: 0, top: 0, width: 40, height: 40 }).png().toBuffer()).greyscale().stats();
+    expect(corner.channels[0].mean, f).toBeLessThan(40);
+  }
 });
 
 // home.jpg, the home's preview until 22 Dec 2026, stays served: links shared before then still show it.
@@ -202,7 +269,7 @@ test('the resume PDF keeps only its Title and Author', () => {   // Review Focus
   const id = pdf.match(/\/Info\s+(\d+)\s+0\s+R/)![1];
   const info = pdf.match(new RegExp(`[\\r\\n]${id} 0 obj([\\s\\S]*?)endobj`))![1];
   const fields = [...info.matchAll(/\/(\w+)\s*\(((?:[^()\\]|\\[\s\S]|\([^()]*\))*)\)/g)].map(m => [m[1], pdfLiteral(m[2])]);
-  expect(fields).toEqual([['Title', 'Michael Romero (Maykel) - Resume'], ['Author', 'Michael Romero']]);
+  expect(fields).toEqual([['Title', 'Michael Romero - Resume'], ['Author', 'Michael Romero']]);
 });
 
 test('the metadata guard sorts files by what it must do with them, whatever the case of the extension', () => {
@@ -256,6 +323,8 @@ test('nothing a commit would take carries metadata about where or how it was mad
   expect(videos).toContain('public/reel/reel-720p.mp4');
   expect(videos).toContain('public/shorts/the-pool.mp4');
   expect(videos).toContain('public/shorts/stage-street.mp4');
+  expect(videos).toEqual(expect.arrayContaining(['public/street/opening.mp4', 'public/street/opening-phone.mp4', 'public/episodes/trailer.mp4', 'public/episodes/beach.mp4']));
+  expect(images).toEqual(expect.arrayContaining(['public/home/photo.webp', 'public/episodes/beach.webp', 'public/making/final.webp']));
   for (const f of videos) {
     const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format_tags:stream_tags', '-of', 'json', f],
       { encoding: 'utf8' }));

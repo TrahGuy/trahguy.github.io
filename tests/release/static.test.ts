@@ -66,7 +66,7 @@ test('without script, every way forward is a plain link, and script-only buttons
   for (const a of clipLinks) expect(resolveDist(a.getAttribute('href') ?? ''), a.getAttribute('data-clip') ?? '').not.toBeNull();
   for (const f of distHtmlFiles()) {
     const doc = parse(read(f));
-    for (const b of doc.querySelectorAll('button[data-mute], button.trailer-play, button.clip-play')) expect([f, b.hasAttribute('hidden')]).toEqual([f, true]);
+    for (const b of doc.querySelectorAll('button[data-mute], button[data-hold], button.trailer-play, button.clip-play')) expect([f, b.hasAttribute('hidden')]).toEqual([f, true]);
     for (const a of doc.querySelectorAll('a[data-cue]')) expect(a.getAttribute('href'), f).toBeTruthy();
   }
 });
@@ -79,11 +79,11 @@ test('BACK TO MENU plays the back blip on every page that shows it', () => {   /
   expect(backs.filter(([, cue]) => cue !== 'back')).toEqual([]);
 });
 
-test("motion: keyframes only for the pop-in and Astro's page transitions, and nothing loops", () => {
+test("motion: keyframes only for the pop-in, the street and Astro's page transitions, and nothing loops", () => {
   const css = allCss();
   const names = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]);
   expect(names).toContain('pop');
-  expect(names.filter(n => n !== 'pop' && !/^astro[A-Z]/.test(n))).toEqual([]);
+  expect(names.filter(n => n !== 'pop' && n !== 'along' && !/^astro[A-Z]/.test(n))).toEqual([]);
   expect(css).not.toMatch(/\binfinite\b/);
   expect(literalTransitionTimes(css)).toEqual([]);
   expect(src).toMatch(/--dur:\s*120ms/); expect(src).toMatch(/prefers-reduced-motion:\s*reduce\)\s*{[^}]*--dur:\s*0s/);

@@ -1,0 +1,47 @@
+---
+// Kaya Pala Street. By itself it is a row of places you swipe or scroll sideways: that is the phone's street, and the
+// one for reduced motion and for no script. On a laptop street.css pins it and lets the page's own scroll move it.
+// Each place opens its episode in the page's player, with English subtitles on.
+import { lengthLabel } from '../content/clip';
+import { episodes, show } from '../content/episodes';
+
+interface Props {
+  after: string;   // where "Skip the street" goes: the id of the section that follows
+}
+---
+
+<section class="street" id="episodes" aria-labelledby="show-title" style={`--n:${episodes.length}`}>
+  <div class="pin">
+    <div class="far" aria-hidden="true"></div>
+    <div class="near" aria-hidden="true"></div>
+    <a class="skipstreet" href={`#${Astro.props.after}`}>{show.skip}<svg aria-hidden="true"><use href="#i-down" /></svg></a>
+    <div class="track">
+      <div class="gate">
+        <h2 id="show-title"><b>{show.name}</b> <span>{show.starring}</span></h2>
+        <p class="meaning">{show.meaning}</p>
+        <p class="about">{show.about}</p>
+      </div>
+      <ul class="places">
+        {episodes.map(e => (
+          <li class="place" style={`--glow:${e.glow}`}>
+            <a href={`/episodes/${e.slug}.mp4`} data-clip={e.slug} data-name={e.title} data-credit={show.credit}
+              data-poster={`/episodes/${e.slug}.webp`} data-subtitles={`/episodes/${e.slug}.en.vtt`} data-cue="open"
+              data-astro-prefetch="false" aria-label={`Play ${e.title} (${lengthLabel(e.seconds)})`}>
+              <span class="front">
+                <span class="sign">{e.sign}</span>
+                <span class="awning" aria-hidden="true"></span>
+                <span class="window"><img src={`/episodes/${e.slug}.webp`} width="720" height="1280" loading="lazy" alt={e.alt} />
+                  <span class="runs"><svg aria-hidden="true"><use href="#i-play" /></svg>{lengthLabel(e.seconds)}</span></span>
+              </span>
+              <span class="words">
+                <span class="en">{e.title}</span>
+                <span class="tl" lang="tl">{e.tagalog}</span>
+                <span class="learn">{e.line}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

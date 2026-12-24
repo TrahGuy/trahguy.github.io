@@ -32,7 +32,7 @@ const PROBE = `window.__sounds = [];
     window.__sounds.push({ n: this.__n, at: performance.now(), what: 'stop' });
     return stop.apply(this, a);
   };
-  document.addEventListener('playing', () => { window.__playingAt ??= performance.now(); }, true);`;
+  document.addEventListener('playing', e => { if (!e.target.matches('.moving')) window.__playingAt ??= performance.now(); }, true);`;   // not the opening's silent scene
 
 const log = (page: Page) => page.evaluate(() => window.__sounds);
 const starts = async (page: Page, count: number) => page
@@ -61,7 +61,15 @@ test('nothing is downloaded before the first click: hovering, tabbing and scroll
   for (const path of ['/', levels[0].path]) {   // a direct visit to a level page too: Review Focus 3
     const { page, requests, close } = await open(path, { width: 1280, height: 800 });
     try {
-      for (const el of await page.$$('[data-cue]')) if (await el.isVisible()) await el.hover();
+      for (const el of await page.$$('[data-cue]')) {
+        if (!await el.isVisible()) continue;
+        // The street slides with the page's scroll, so a place further along is reached by going there first, as a reader does.
+        if (await el.evaluate(e => e.closest('.place') !== null)) {
+          await el.focus();
+          await sleep(150);
+        }
+        await el.hover();
+      }
       for (let i = 0; i < 10; i++) await page.keyboard.press('Tab');
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       await sleep(500);
@@ -73,7 +81,7 @@ test('nothing is downloaded before the first click: hovering, tabbing and scroll
 });
 
 test("the first click fetches that page's set only: the cinematic six on the home, the arcade five on a game page", async () => {
-  for (const [path, selector, set] of [['/', '.masthead a[href="#process"]', SOUNDS.cinematic], [levels[0].path, 'header.topbar a.name', SOUNDS.arcade]] as const) {
+  for (const [path, selector, set] of [['/', '.bar a[href="#process"]', SOUNDS.cinematic], [levels[0].path, 'header.topbar a.name', SOUNDS.arcade]] as const) {
     const { page, requests, close } = await open(path, { width: 1280, height: 800 });
     try {
       await page.click(selector);
@@ -90,8 +98,8 @@ test('muted, clicks fetch nothing', async () => {
   const { page, requests, close } = await open('/', { width: 1280, height: 800, reducedMotion: true });   // jumps, so clicks land
   try {
     await clickMute(page);
-    await page.click('.masthead a[href="#process"]');
-    await page.click('a.watch');
+    await page.click('.bar a[href="#process"]');
+    await page.click('a[data-clip="door"]');
     await sleep(1000);
     expect(sounds(requests)).toEqual([]);
   } finally {
@@ -104,7 +112,7 @@ test('mute is remembered across pages and visits, from the home to a game page a
   try {
     await clickMute(page);
     expect(await pressed(page), 'after the click').toBe('true');
-    await tap(page, '#games a.shot');
+    await tap(page, '#games li a');
     await page.waitForFunction(p => location.pathname === p, {}, levels[0].path);
     expect(await pressed(page), 'on the game page the card led to').toBe('true');
     await page.reload({ waitUntil: 'load' });
@@ -157,7 +165,7 @@ test("turning sound back on plays the home's toggle cue, and muting cuts a sound
     // Decoded at two sample rates, the same file's length differs in the fifth decimal.
     expect(first.seconds, 'the toggle cue, by its length').toBeCloseTo(toggle, 3);
     expect(Math.abs(toggle - press), 'a length only the toggle cue has').toBeGreaterThan(0.01);
-    await page.click('.masthead a[href="#process"]');
+    await page.click('.bar a[href="#process"]');
     expect(await starts(page, 2), 'the click plays').toBe(true);
     await clickMute(page);
     const after = await log(page);
@@ -171,9 +179,9 @@ test("turning sound back on plays the home's toggle cue, and muting cuts a sound
 test('one sound at a time: a new click stops the cue still sounding', async () => {
   const { page, close } = await open('/', { width: 1280, height: 800, init: PROBE, reducedMotion: true });
   try {
-    await page.click('.masthead a[href="#process"]');
+    await page.click('.bar a[href="#process"]');
     expect(await starts(page, 1), 'the first click plays').toBe(true);
-    await page.click('.masthead a[href="#blip"]');
+    await page.click('.bar a[href="#episodes"]');
     expect(await starts(page, 2), 'the second click plays').toBe(true);
     const events = await log(page);
     const second = events.filter(s => s.what === 'start')[1];
@@ -189,7 +197,8 @@ test('one sound at a time: a new click stops the cue still sounding', async () =
 test("no cue sounds over a video: one still sounding stops as the video starts, and none starts while it plays", async () => {
   const home = await open('/', { width: 1280, height: 800, init: PROBE });
   try {
-    await home.page.click('a.watch');
+    await home.page.$eval('a[data-clip="door"]', e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await home.page.click('a[data-clip="door"]');
     await home.page.waitForFunction(() => window.__playingAt !== undefined, { timeout: 8000 });
     await sleep(300);
     const events = await log(home.page);
