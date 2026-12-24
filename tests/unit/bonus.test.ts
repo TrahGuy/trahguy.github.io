@@ -4,14 +4,14 @@ import { copy } from '../../src/content/copy';
 test('the bonus level: its address, labels and dates, as the design words them', () => {
   expect([bonus.path, bonus.badge, bonus.title, bonus.tileLine, bonus.since, bonus.status, bonus.ogTitle]).toEqual([
     '/lamplight-pixels/', 'BONUS LEVEL', 'Lamplight Pixels', 'My pixel-art Shorts channel · since Nov 2026',
-    'Since Nov 2026', 'Live on YouTube and Facebook', 'Bonus level: Lamplight Pixels',
+    'Since Nov 2026', 'Live on YouTube', 'Bonus level: Lamplight Pixels',
   ]);
   expect(copy.bonusLine).toBe('Plus two bonus levels: videos I make with Claude Code, and Lamplight Pixels, my pixel-art Shorts channel.');
 });
 
 test('the write-up: four paragraphs of 100 to 200 words, and the description is its first sentence', () => {
   expect(bonus.writeUp).toEqual([
-    'Lamplight Pixels is my pixel-art Shorts channel on YouTube and Facebook: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
+    'Lamplight Pixels is my pixel-art Shorts channel on YouTube: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
     'I run it like a showrunner: I set the formats and the look, AI agents write and render each Short to my briefs, and I approve every cut and post it.',
     'The pixel art is drawn in code. The voices are AI-generated, and the music is synthesized in code or licensed from Pixabay.',
     "Here are four of the most-watched, one from each format: a year at a pool where it's always 3 AM, one log read two ways, a greenhouse with no heater, and an ice cream truck at sunset.",
@@ -50,10 +50,9 @@ test('lengths read as m:ss, and each clip is named by its YouTube title and leng
     'The ice cream truck plays its song at sunset (0:12)']);
 });
 
-test('the two channel buttons go to the channel addresses, exactly', () => {
+test('the channel button goes to the YouTube channel address, exactly', () => {
   expect(bonus.channels).toEqual([
     { label: 'YOUTUBE CHANNEL', href: 'https://www.youtube.com/@lamplightpixels' },
-    { label: 'FACEBOOK PAGE', href: 'https://www.facebook.com/lamplightpixels' },
   ]);
 });
 

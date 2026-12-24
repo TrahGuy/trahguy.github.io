@@ -43,7 +43,7 @@ const pages = [
     path: '/lamplight-pixels/',
     title: 'Lamplight Pixels · Michael Romero (Maykel)',
     ogTitle: 'Bonus level: Lamplight Pixels',
-    description: 'Lamplight Pixels is my pixel-art Shorts channel on YouTube and Facebook: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
+    description: 'Lamplight Pixels is my pixel-art Shorts channel on YouTube: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
     ogImage: '/og/lamplight-pixels.jpg',
     ogImageAlt: bonus.ogImageAlt,
   },

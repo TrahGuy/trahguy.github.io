@@ -60,12 +60,16 @@ test('fragment links land on an element', () => {
   }
 });
 
-test('the site links out to exactly four places: his email, his profile and the two channels', () => {
+test('the site links out to exactly three places: his email, his profile and the YouTube channel', () => {
   const out = new Set<string>();
   for (const f of distHtmlFiles()) for (const a of parse(read(f)).querySelectorAll('a[href]')) {
     const href = a.getAttribute('href')!;
     if (/^(https?:|mailto:)/i.test(href) && !href.startsWith(SITE)) out.add(href);
   }
   expect([...out].sort()).toEqual([`mailto:${inputs.email}`, String(inputs.oljProfileUrl),
-    'https://www.facebook.com/lamplightpixels', 'https://www.youtube.com/@lamplightpixels'].sort());
+    'https://www.youtube.com/@lamplightpixels'].sort());
+});
+
+test('no page mentions Facebook: that page was renamed and is a different show now', () => {
+  for (const f of distHtmlFiles()) expect(read(f), f).not.toMatch(/facebook/i);
 });

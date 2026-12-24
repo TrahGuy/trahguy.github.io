@@ -17,7 +17,7 @@ export interface Short {
 export interface Step { label: string; who: 'ME' | 'AI' }
 
 const writeUp = [
-  'Lamplight Pixels is my pixel-art Shorts channel on YouTube and Facebook: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
+  'Lamplight Pixels is my pixel-art Shorts channel on YouTube: cozy rooms built one line at a time, and tiny eerie stories told by lamplight.',
   'I run it like a showrunner: I set the formats and the look, AI agents write and render each Short to my briefs, and I approve every cut and post it.',
   'The pixel art is drawn in code. The voices are AI-generated, and the music is synthesized in code or licensed from Pixabay.',
   "Here are four of the most-watched, one from each format: a year at a pool where it's always 3 AM, one log read two ways, a greenhouse with no heater, and an ice cream truck at sunset.",
@@ -48,7 +48,7 @@ export const bonus = {
   title: 'Lamplight Pixels',
   tileLine: 'My pixel-art Shorts channel · since Nov 2026',   // the menu tile's line
   since: 'Since Nov 2026',                                    // the card's date
-  status: 'Live on YouTube and Facebook',
+  status: 'Live on YouTube',
   ogTitle: 'Bonus level: Lamplight Pixels',                   // the link preview's title
   description: writeUp[0],                                    // the page's meta description: the first sentence
   writeUp,
@@ -56,7 +56,6 @@ export const bonus = {
   shorts,
   channels: [   // plain links that open in the same tab
     { label: 'YOUTUBE CHANNEL', href: 'https://www.youtube.com/@lamplightpixels' },
-    { label: 'FACEBOOK PAGE', href: 'https://www.facebook.com/lamplightpixels' },
   ],
   stats: '28 Shorts since Nov 2026 · views on YouTube, Dec 2026',   // the public Shorts tab, read 12 Dec 2026
   labels: { watch: 'WATCH', views: 'views' },   // a clip's play button: WATCH · m:ss; its count: 1.4K views

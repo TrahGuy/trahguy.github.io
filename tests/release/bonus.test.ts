@@ -11,13 +11,12 @@ test('one card: BONUS LEVEL, its title as the one outlined h1, since when, and i
   expect(normalize(doc.querySelector('.level-badge')!.text)).toBe('BONUS LEVEL');
   expect(doc.querySelectorAll('h1').map(h => [normalize(h.text), h.classList.contains('halo')])).toEqual([['Lamplight Pixels', true]]);
   expect(normalize(doc.querySelector('article.project .when')!.text)).toBe('Since Nov 2026');
-  expect(normalize(doc.querySelector('article.project .status')!.text)).toBe('Live on YouTube and Facebook');
+  expect(normalize(doc.querySelector('article.project .status')!.text)).toBe('Live on YouTube');
 });
 
-test('the channel buttons: YouTube, then Facebook, plain links in the same tab', () => {
+test('the channel button: YouTube, a plain link in the same tab', () => {
   expect(doc.querySelectorAll('.channels a').map(a => [normalize(a.text), a.getAttribute('href'), a.getAttribute('target') ?? null]))
-    .toEqual([['YOUTUBE CHANNEL', 'https://www.youtube.com/@lamplightpixels', null],
-      ['FACEBOOK PAGE', 'https://www.facebook.com/lamplightpixels', null]]);
+    .toEqual([['YOUTUBE CHANNEL', 'https://www.youtube.com/@lamplightpixels', null]]);
 });
 
 test('the write-up and the process strip, as written', () => {

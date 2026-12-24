@@ -99,7 +99,7 @@ test("How I run a series: the sentence, then seven steps, each his or the AI's",
 test("Lamplight Pixels: the premise, his part, two dated numbers, See all four Shorts, and The Pool's card", () => {
   const s = doc.querySelector('#lamplight')!;
   expect([normalize(s.querySelector('.label')!.text), normalize(s.querySelector('h2')!.text)])
-    .toEqual(['Story Shorts / YouTube and Facebook', 'Lamplight Pixels']);
+    .toEqual(['Story Shorts / YouTube', 'Lamplight Pixels']);
   expect(s.querySelectorAll('.caseCopy > p').map(p => normalize(p.text))).toEqual([
     'What if you spent a year at a swimming pool where it’s always 3 AM? That’s the premise of The Pool, one of 28 Shorts I published on my channel by December 12, 2026.',
     'I set the format and visual style. AI agents write and render each Short from my brief. I review the cuts, request changes, publish the final version and track how viewers respond.',
