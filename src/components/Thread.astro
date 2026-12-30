@@ -1,0 +1,64 @@
+---
+// The first days of the episode as a red thread sewn on cloth: views against the time since it was posted. One straight
+// seam runs from reading to reading, so the thread claims nothing between them, and it begins at the first reading.
+// Four readings have a button and a label. Pointing at any reading shows its exact time and count. Drawn once for a
+// laptop and once for a phone; the stylesheet shows one of them, and the table beside it holds every number.
+import { readings, short, since } from '../content/growth';
+
+interface Props {
+  layout: 'wide' | 'phone';
+}
+
+const { layout } = Astro.props;
+const wide = layout === 'wide';
+const [w, h] = wide ? [1000, 372] : [340, 330];
+const box = wide ? { left: 56, right: 958, top: 34, bottom: 330 } : { left: 34, right: 316, top: 34, bottom: 288 };
+const COLOURS = ['#1f3c8c', '#157a43', '#7a4fae', '#b5530f'];
+
+const last = readings.at(-1)!;
+const hours = Math.ceil(last.h + last.m / 60);
+const top = Math.ceil(last.views / 1e6) * 1e6;
+const round = (v: number) => Math.round(v * 10) / 10;
+const x = (hour: number) => round(box.left + (box.right - box.left) * hour / hours);
+const y = (views: number) => round(box.bottom - (box.bottom - box.top) * views / top);
+
+const lines = Array.from({ length: top / 1e6 - 1 }, (_, i) => (i + 1) * 1e6);
+const every = hours <= 60 ? 12 : 24;   // hours between the marks below
+const marks = Array.from({ length: Math.floor(hours / every) + 1 }, (_, i) => i * every);
+const named = readings.filter(r => r.button);
+const dots = readings.map(r => {
+  const [cx, cy] = [x(r.h + r.m / 60), y(r.views)];
+  const first = r === readings[0];
+  return { cx, cy, colour: r.button ? COLOURS[named.indexOf(r) % COLOURS.length] : null,
+    label: r.button ? `${since(r)}: ${short(r.views)}` : null,
+    // A label stands clear of the thread: before the button on a laptop, after it and lower on a phone.
+    lx: r === last ? cx + (wide ? 18 : 14) : first ? cx + (wide ? 58 : 18) : wide ? cx - 24 : cx + 17,
+    ly: r === last ? cy - (wide ? 28 : 21) : first ? cy - (wide ? 10 : 9) : wide ? cy - 6 : cy + 18,
+    anchor: r === last || (wide && !first) ? 'end' : 'start',
+    exact: `${r.h} h ${r.m} min: ${r.views.toLocaleString('en-US')} views` };
+});
+const seam = `M${dots.map(d => `${d.cx} ${d.cy}`).join('L')}`;
+const button = wide ? 17 : 12;
+const hole = button * 0.28;
+---
+
+<svg class={`chart ${layout}`} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Views of the episode: ${named.map(r => `${short(r.views)} after ${since(r)}`).join(', ')}`}>
+  <g class="grid">
+    {lines.map(v => <><path d={`M${box.left} ${y(v)}H${box.right}`} /><text x={box.left - 8} y={y(v) + 5} text-anchor="end">{v / 1e6}M</text></>)}
+    <path class="floor" d={`M${box.left} ${box.bottom}H${box.right}`} />
+    {marks.map((m, i) => <text x={x(m)} y={box.bottom + (wide ? 28 : 24)} text-anchor="middle">{i === marks.length - 1 ? `${m} hours` : m}</text>)}
+  </g>
+  <g class="seam"><path class="under" d={seam} /><path d={seam} /></g>
+  {dots.map(d => (
+    <g class="dot">
+      <circle class="hit" cx={d.cx} cy={d.cy} r={wide ? 26 : 20} />
+      {d.colour ? (
+        <><circle cx={d.cx} cy={d.cy + 3} r={button} fill="#0003" /><circle cx={d.cx} cy={d.cy} r={button} fill={d.colour} />
+          <circle class="ring" cx={d.cx} cy={d.cy} r={button * 0.72} />
+          {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => <circle cx={round(d.cx + a * hole)} cy={round(d.cy + b * hole)} r={button * 0.14} fill="#fbeecb" />)}</>
+      ) : <circle class="knot" cx={d.cx} cy={d.cy} r={button * 0.4} />}
+      <text class="exact" x={box.right} y={box.bottom - (wide ? 20 : 14)} text-anchor="end">{d.exact}</text>
+    </g>
+  ))}
+  <g class="labels">{dots.filter(d => d.label).map(d => <text x={d.lx} y={d.ly} text-anchor={d.anchor}>{d.label}</text>)}</g>
+</svg>

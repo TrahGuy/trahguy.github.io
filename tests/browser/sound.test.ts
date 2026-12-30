@@ -32,7 +32,7 @@ const PROBE = `window.__sounds = [];
     window.__sounds.push({ n: this.__n, at: performance.now(), what: 'stop' });
     return stop.apply(this, a);
   };
-  document.addEventListener('playing', e => { if (!e.target.matches('.moving')) window.__playingAt ??= performance.now(); }, true);`;   // not the opening's silent scene
+  document.addEventListener('playing', () => { window.__playingAt ??= performance.now(); }, true);`;
 
 const log = (page: Page) => page.evaluate(() => window.__sounds);
 const starts = async (page: Page, count: number) => page
@@ -165,9 +165,15 @@ test("turning sound back on plays the home's toggle cue, and muting cuts a sound
     // Decoded at two sample rates, the same file's length differs in the fifth decimal.
     expect(first.seconds, 'the toggle cue, by its length').toBeCloseTo(toggle, 3);
     expect(Math.abs(toggle - press), 'a length only the toggle cue has').toBeGreaterThan(0.01);
-    await page.click('.bar a[href="#process"]');
+    // Muted from inside the page as the click's cue starts: it lasts an eighth of a second, and could end on the way there.
+    await page.evaluate(async () => {
+      const begun = () => window.__sounds.filter(s => s.what === 'start').length;
+      const before = begun(), asked = performance.now();
+      document.querySelector<HTMLElement>('.bar a[href="#process"]')!.click();
+      while (begun() === before && performance.now() - asked < 3000) await new Promise(r => setTimeout(r));
+      document.querySelector<HTMLElement>('[data-mute]')!.click();
+    });
     expect(await starts(page, 2), 'the click plays').toBe(true);
-    await clickMute(page);
     const after = await log(page);
     const last = after.filter(s => s.what === 'start').at(-1)!;
     expect(after.some(s => s.what === 'stop' && s.n === last.n), 'muting stops the cue still sounding').toBe(true);

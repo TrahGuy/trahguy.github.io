@@ -1,11 +1,14 @@
 // Kaya Pala Street in headless Chrome: on a laptop the page's scroll moves it sideways, on a phone it is a row to swipe,
 // and with reduced motion or no script it is that same row. Keyboard focus always brings a place into view.
+import type { Page } from 'puppeteer-core';
 import { episodes } from '../../src/content/episodes';
 import { disconnect, open } from './helpers';
 
 afterAll(disconnect);
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+/** Waits for two drawn frames: the street takes its place with the first one after a scroll. */
+const drawn = (page: Page) => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 const state = () => {
   const street = document.querySelector<HTMLElement>('.street')!, row = document.querySelector('.places')!;
   return {
@@ -24,7 +27,7 @@ test('on a laptop the street stays put while the page scrolls, and moves along o
     expect([pinned, sideways, travel > 900]).toEqual([true, false, true]);
     for (const part of [0, 0.5, 1]) {
       await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), top + travel * part);
-      await sleep(150);
+      await drawn(page);
       const at = await page.evaluate(state);
       expect(at.pinTop, `pinned at ${part}`).toBe(0);
       expect(Math.abs(at.trackLeft + travel * part), `moved along at ${part}`).toBeLessThanOrEqual(2);
@@ -37,18 +40,20 @@ test('on a laptop the street stays put while the page scrolls, and moves along o
   }
 });
 
-test('by keyboard, each place comes fully into view as focus reaches it, and the page never slips sideways', async () => {
+test('by keyboard, the trailer and then each place come fully into view as focus reaches them, and the page never slips sideways', async () => {
   const { page, close } = await open('/', { width: 1440, height: 900 });
   try {
     await page.focus('.skipstreet');
-    for (const e of episodes) {
+    // The page scrolls down to it smoothly: let it arrive.
+    await page.evaluate(() => new Promise<void>(r => { let last = -1; const t = setInterval(() => { if (scrollY === last) { clearInterval(t); r(); } last = scrollY; }, 100); }));
+    for (const clip of ['trailer', ...episodes.map(e => e.slug)]) {
       await page.keyboard.press('Tab');
       await sleep(300);
       const at = await page.evaluate(() => {
         const a = document.activeElement!, r = a.getBoundingClientRect();
         return { clip: a.getAttribute('data-clip'), whole: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, slip: [scrollX, document.querySelector('.pin')!.scrollLeft] };
       });
-      expect(at).toEqual({ clip: e.slug, whole: true, slip: [0, 0] });
+      expect(at).toEqual({ clip, whole: true, slip: [0, 0] });
     }
   } finally {
     await close();
@@ -114,16 +119,12 @@ test('on a phone the floating sound button never covers "Skip the street", howev
   }
 });
 
-test('the opening keeps its words clear of the picture on a phone, and everything to tap is big enough for a thumb', async () => {
+test('on a phone everything to tap in the opening, the walk and the street is big enough for a thumb', async () => {
   const { page, close } = await open('/', { width: 390, height: 844 });
   try {
-    const at = await page.evaluate(() => ({
-      picture: document.querySelector('.scene')!.getBoundingClientRect().bottom, words: document.querySelector('.credit')!.getBoundingClientRect().top,
-      small: [...document.querySelectorAll('.opening a, .opening button, .street a')].filter(e => window.__look.visible(e))
-        .filter(e => { const r = e.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).map(e => e.textContent!.trim()),
-    }));
-    expect(at.words).toBeGreaterThanOrEqual(at.picture);
-    expect(at.small).toEqual([]);
+    const small = await page.evaluate(() => [...document.querySelectorAll('.opening a, .opening button, .growth a, .street a')].filter(e => window.__look.visible(e))
+      .filter(e => { const r = e.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).map(e => e.textContent!.trim()));
+    expect(small).toEqual([]);
   } finally {
     await close();
   }

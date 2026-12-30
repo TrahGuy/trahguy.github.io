@@ -1,5 +1,6 @@
 import { parse } from 'node-html-parser';
 import { bonus } from '../../src/content/bonus';
+import { source } from '../../src/content/growth';
 import { inputs } from '../../src/content/inputs';
 import { levels } from '../../src/content/levels';
 import { videos } from '../../src/content/videos';
@@ -60,19 +61,22 @@ test('fragment links land on an element', () => {
   }
 });
 
-const KAYA_PALA = 'https://www.facebook.com/titobaloykayapala/';   // the show's page, from his approved copy (23 Dec 2026)
+// His two shows' pages: Sa Purok Namin's from the approved plan (29 Dec 2026), Kaya Pala's from his approved copy (23 Dec 2026).
+const PUROK = 'https://www.facebook.com/sapuroknamin';
+const KAYA_PALA = 'https://www.facebook.com/titobaloykayapala/';
 
-test('the site links out to exactly four places: his email, his profile, the YouTube channel and the Kaya Pala page', () => {
+test("the site links out to exactly five places: his email, his profile, the YouTube channel and his two shows' pages", () => {
   const out = new Set<string>();
   for (const f of distHtmlFiles()) for (const a of parse(read(f)).querySelectorAll('a[href]')) {
     const href = a.getAttribute('href')!;
     if (/^(https?:|mailto:)/i.test(href) && !href.startsWith(SITE)) out.add(href);
   }
   expect([...out].sort()).toEqual([`mailto:${inputs.email}`, String(inputs.oljProfileUrl),
-    'https://www.youtube.com/@lamplightpixels', KAYA_PALA].sort());
+    'https://www.youtube.com/@lamplightpixels', PUROK, KAYA_PALA].sort());
 });
 
-test("Facebook appears once on the site: the home's one link to the Kaya Pala page, by its address", () => {
+test("Facebook appears only on the home: where the growth numbers come from, and the links to his two shows' pages, by their addresses", () => {
   // The older link went to a page that was renamed and is a different show now (removed 24 Dec 2026).
-  for (const f of distHtmlFiles()) expect([f, read(f).match(/[^"\s>]*facebook[^"\s<]*/gi) ?? []]).toEqual([f, f === 'dist/index.html' ? [KAYA_PALA] : []]);
+  for (const f of distHtmlFiles()) expect([f, read(f).match(/[^"\s>]*facebook[^"\s<]*/gi) ?? []]).toEqual([f, f === 'dist/index.html' ? ['Facebook', PUROK, KAYA_PALA] : []]);
+  expect(read('dist/index.html')).toContain(source);   // "Facebook Insights" and its dates
 });

@@ -1,18 +1,21 @@
 ---
-// The home page, tier 5: "Kaya Pala Street". The opening, the street of episodes, one scene from draft to finished, the
-// dated results, what he can do, the older work and the contact. Each clip link opens the page's one player; without
-// the script it opens the video file itself. The words live in src/content/episodes.ts and src/content/home.ts.
+// The home page, tier 6: "Follow the footprints". Mercy's door at dawn, the walk past the growth of her episode, Kaya Pala
+// Street, one scene from draft to finished, what he can do, the older work and the contact. Each clip link opens the
+// page's one player; without the script it opens the video file itself. The words live in src/content/episodes.ts,
+// growth.ts and home.ts.
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Growth from '../components/Growth.astro';
 import Making from '../components/Making.astro';
 import Opening from '../components/Opening.astro';
 import Street from '../components/Street.astro';
 import { lengthLabel } from '../content/clip';
-import { clips, contact, preview, results, skills, work, type HomeClip } from '../content/home';
+import { clips, contact, preview, skills, work, type HomeClip } from '../content/home';
 import { inputs } from '../content/inputs';
 import { levels } from '../content/levels';
 import { image, widthsFor } from '../lib/images';
 import '../styles/home.css';
+import '../styles/dawn.css';
 import '../styles/street.css';
 
 /** What a clip link carries for the player: its file, name and credit line, and whether it's the wide reel. */
@@ -39,23 +42,17 @@ const time = (c: HomeClip) => lengthLabel(c.seconds);
 
   <Opening />
 
+  <Growth />
+
   <Street after="process" />
 
   <Making />
-
-  <section class="results" id="results" aria-labelledby="results-title">
-    <div class="inner">
-      <h2 id="results-title"><b>{results.number}</b> <span>{results.what}</span></h2>
-      <p>{results.where}</p>
-      <p class="source">{results.source}</p>
-    </div>
-  </section>
 
   <section class="skills" id="skills" aria-labelledby="skills-title">
     <div class="inner">
       <h2 id="skills-title">{skills.title}</h2>
       <ul>
-        {skills.list.map(s => <li><h3 class="sign">{s.name}</h3> <p><a href={s.href}>{s.proof}</a>{s.rest}</p></li>)}
+        {skills.list.map(s => <li><h3 class="sign">{s.name}</h3> <p>{s.before}<a href={s.href}>{s.proof}</a>{s.rest}</p></li>)}
       </ul>
       <p class="english">{skills.english}</p>
     </div>
@@ -76,6 +73,7 @@ const time = (c: HomeClip) => lengthLabel(c.seconds);
             </div>
             <h3><a href={s.href} data-cue="glide">{s.name} <svg aria-hidden="true"><use href="#i-arrow" /></svg></a></h3>
             <p>{s.line}</p>
+            {s.views && <p class="views"><b>{s.views.number}</b> <span>{s.views.what}</span> <small>{s.views.source}</small></p>}
           </article>
         ))}
       </div>
@@ -116,7 +114,7 @@ const time = (c: HomeClip) => lengthLabel(c.seconds);
         <div class="links">
           <a href={inputs.oljProfileUrl}>{contact.profile}</a>
           <a href="/resume/Michael-Romero-Resume.pdf">{contact.resume}</a>
-          <a href={contact.page.href}>{contact.page.label}</a>
+          {contact.pages.map(p => <a href={p.href}>{p.label}</a>)}
         </div>
       </div>
       <a class="totop" href="#top">Back to top ↑</a>

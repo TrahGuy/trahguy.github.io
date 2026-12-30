@@ -1,79 +1,10 @@
-// The show itself in headless Chrome: the opening's moving scene, an episode's English subtitles in the player, and the
-// draft-to-finished slider by mouse, by keyboard and without script.
+// The show itself in headless Chrome: an episode's English subtitles in the player, and the draft-to-finished slider by
+// mouse, by keyboard and without script.
 import type { Page } from 'puppeteer-core';
-import { episodes, opening } from '../../src/content/episodes';
+import { episodes } from '../../src/content/episodes';
 import { disconnect, open } from './helpers';
 
 afterAll(disconnect);
-
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
-const isScene = (u: string) => (Object.values(opening.scene) as string[]).includes(new URL(u).pathname);
-const moving = (page: Page) => page.$eval('video.moving', v => !(v as HTMLVideoElement).paused);
-const movingIs = (page: Page, on: boolean) => page.waitForFunction(
-  want => { const v = document.querySelector<HTMLVideoElement>('video.moving')!; return v.classList.contains('on') && !v.paused === want; }, { timeout: 8000 }, on)
-  .then(() => true, () => false);
-
-test('the opening moves on its own, and rests while it is off the screen, while the player is open and while it is held', async () => {
-  const { page, errors, close } = await open('/', { width: 1440, height: 900 });
-  try {
-    expect(await movingIs(page, true), 'starts by itself').toBe(true);
-    await page.evaluate(() => document.querySelector('#work')!.scrollIntoView({ behavior: 'instant' }));
-    expect(await movingIs(page, false), 'rests off the screen').toBe(true);
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    expect(await movingIs(page, true), 'goes on').toBe(true);
-    await page.click('a.trailer');
-    expect(await movingIs(page, false), 'rests behind the player').toBe(true);
-    await page.keyboard.press('Escape');
-    expect(await movingIs(page, true), 'goes on once the player is closed').toBe(true);
-    await page.click('[data-hold]');
-    expect([await movingIs(page, false), await page.$eval('[data-hold]', b => b.getAttribute('aria-pressed'))], 'held').toEqual([true, 'true']);
-    await page.evaluate(() => document.querySelector('#work')!.scrollIntoView({ behavior: 'instant' }));
-    await sleep(200);
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await sleep(300);
-    expect(await moving(page), 'stays held').toBe(false);
-    await page.click('[data-hold]');
-    expect(await movingIs(page, true), 'let go').toBe(true);
-    expect(errors).toEqual([]);
-  } finally {
-    await close();
-  }
-});
-
-test('the still and the moving scene fill exactly the same place, also when a phone is turned on its side', async () => {
-  const { page, close } = await open('/', { width: 1440, height: 900 });
-  try {
-    for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [390, 844], [844, 390], [375, 812]]) {
-      await page.setViewport({ width, height });
-      expect(await movingIs(page, true), `plays at ${width} px`).toBe(true);
-      const at = await page.evaluate(() => {
-        const [still, scene] = ['.scene img', 'video.moving'].map(s => document.querySelector(s)!.getBoundingClientRect());
-        const file = (u: string) => u.split('/').pop()!.split('.')[0];
-        return { off: Math.max(...(['left', 'top', 'right', 'bottom'] as const).map(k => Math.abs(still[k] - scene[k]))),
-          same: file(document.querySelector<HTMLImageElement>('.scene img')!.currentSrc) === file(document.querySelector<HTMLVideoElement>('video.moving')!.currentSrc) };
-      });
-      expect(at.same, `the same picture at ${width} px`).toBe(true);
-      expect(at.off, `at ${width} px`).toBeLessThanOrEqual(1);
-    }
-  } finally {
-    await close();
-  }
-});
-
-test.each([['less motion', { reducedMotion: true }],
-  ['less data', { init: `Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } });` }],
-  ['a slow connection', { init: `Object.defineProperty(navigator, 'connection', { value: { effectiveType: '3g' } });` }]])(
-  'with %s the opening stays a still: no moving scene is downloaded, and there is nothing to pause', async (_, opts) => {
-    const { page, requests, close } = await open('/', { width: 390, height: 844, ...opts });
-    try {
-      await sleep(1000);
-      expect(requests.filter(isScene)).toEqual([]);
-      expect(await page.$eval('[data-hold]', b => (b as HTMLElement).hidden)).toBe(true);
-      expect(await page.$eval('.scene img', i => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    } finally {
-      await close();
-    }
-  });
 
 /** The player's subtitles: whether they show, how big they are beside the picture, and the words at a moment. */
 const subtitles = (page: Page) => page.evaluate(async () => {
@@ -104,6 +35,33 @@ test('an episode opens with its English subtitles on; turned off, they stay off 
       expect(await subtitles(page), 'the next one').toMatchObject({ count: 1, mode: 'hidden' });
       const files = requests.map(u => new URL(u).pathname).filter(p => p.startsWith('/episodes/') && !p.endsWith('.webp'));
       expect([...new Set(files)].sort(), 'only what was opened').toEqual([first, second].flatMap(e => [`/episodes/${e.slug}.en.vtt`, `/episodes/${e.slug}.mp4`]).sort());
+      expect(errors).toEqual([]);
+    } finally {
+      await close();
+    }
+  }
+});
+
+test("Mercy's episode opens with its English subtitles on, fetched only then, and they say what is said at that moment", async () => {
+  for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+    const { page, requests, errors, close } = await open('/', { width, height });
+    try {
+      const asked = () => [...new Set(requests.map(u => new URL(u).pathname).filter(p => /\.(mp4|vtt)$/.test(p)))].sort();
+      expect(asked(), 'before a tap').toEqual([]);
+      await page.focus('.opening a.watch');
+      await page.keyboard.press('Enter');
+      expect(await subtitles(page), `at ${width} px`).toMatchObject({ count: 1, mode: 'showing', language: 'en', fits: true });
+      const words = (at: number) => page.evaluate(async at => {
+        const v = document.querySelector<HTMLVideoElement>('dialog.viewer video')!;
+        v.pause();
+        if (Math.abs(v.currentTime - at) > 0.01) await new Promise(r => { v.addEventListener('seeked', r, { once: true }); v.currentTime = at; });
+        await new Promise(r => setTimeout(r, 60));
+        return [...v.textTracks[0].activeCues!].map(c => (c as VTTCue).text.replace(/\n/g, ' '));
+      }, at);
+      expect(await words(2)).toEqual(['Every night, a man comes home to Mercy.']);   // the first line
+      expect(await words(40)).toEqual([]);                                          // nobody speaks
+      expect(await words(87.6)).toEqual(["That's you."]);                           // the line the story turns on
+      expect(asked()).toEqual(['/purok/mercy.en.vtt', '/purok/mercy.mp4']);
       expect(errors).toEqual([]);
     } finally {
       await close();

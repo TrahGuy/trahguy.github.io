@@ -1,0 +1,209 @@
+/* The opening at Mercy's door and the walk past the growth. Only the home loads this file, after home.css. Up to 639 px wide
+   it is a phone's page, from there on a laptop's, by width alone: half a laptop screen still gets the laptop's.
+   Tilts use rotate, not transform, because reduced motion turns every transform off (home.css). */
+:root{--paper:#fbeecb;--plum:#2b1a3d;--num:var(--font-label),"Arial Rounded MT Bold",sans-serif}
+
+/* A caption strip, as in the episode: cut by hand from paper */
+.strip{position:relative;isolation:isolate;width:max-content;max-width:100%;box-sizing:border-box;color:var(--plum);font-weight:700;line-height:1.25;filter:drop-shadow(0 4px 0 #0003) drop-shadow(0 8px 8px #0004)}
+.strip:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);clip-path:polygon(0 5%,31% 0,68% 3%,100% 0,99.5% 55%,100% 97%,62% 100%,27% 96%,.4% 100%,.7% 46%)}
+.strip.dark{color:var(--paper)}
+.strip.dark:before{background:var(--plum);clip-path:polygon(.4% 0,40% 4%,100% 1%,99.6% 48%,100% 100%,57% 96%,0 99%,.5% 60%)}
+.opening :focus-visible,.growth :focus-visible{outline-color:var(--plum);outline-offset:3px;box-shadow:0 0 0 3px var(--paper);border-radius:4px}
+
+/* The opening */
+.opening{padding:0;display:grid;color:var(--plum)}
+.scene,.hello{grid-area:1/1;min-width:0}
+.scene{position:relative;z-index:2;align-self:start;pointer-events:none}
+.scene img{display:block;width:100%;max-width:none;height:auto}
+.scene .mercy{position:absolute}
+.hello{position:relative;z-index:3;align-self:start}
+.bar .strip{z-index:4;display:flex}
+.bar nav a{font-weight:700;white-space:nowrap}
+.bar .mute-slot{z-index:4}
+.bar .mute{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff3d6 57%,#ecd6a2 60% 66%,#fff3d6 69%);color:var(--plum);box-shadow:0 4px 0 #8d6a3a,0 9px 12px #0006}
+.bar .mute svg{width:21px;height:21px}
+.opening h1{margin:0;font:750 1em/1.12 var(--sans);letter-spacing:-.01em}
+.role{font-weight:700;line-height:1.3;letter-spacing:.14em;text-transform:uppercase;color:#6a3b22}
+.number{margin:0}
+.clothes{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+.rope{fill:none;stroke:#efe6cf;stroke-width:5;stroke-linecap:round}
+.nail{fill:#4a3327}
+.thread{fill:none;stroke:#efe6cf;stroke-width:2.5}
+.rope.end{stroke-width:4}
+.letter use{stroke-linejoin:round}
+.felt{fill:#fff3d6;stroke:#fff3d6;stroke-width:34}
+.shade{fill:#1c0a0c;stroke:#1c0a0c;stroke-width:34;opacity:.3}
+.shade.low{stroke-width:42;opacity:.13}
+.stitch{fill:none;stroke:#c08a4e;stroke-width:20;stroke-dasharray:11 8}   /* a ring of thread, its inner half covered by the felt inside */
+.felt.in{stroke-width:15}
+.peg{fill:#e2b65c;stroke:#a87a30;stroke-width:1.5}
+.watch{position:relative;display:inline-flex;align-items:center;gap:.55em;border-radius:14px;background:#cc3822;color:#fff6e2;font-weight:700;line-height:1.3;box-shadow:0 7px 0 #8e2417,0 16px 22px #0005}
+.watch:before{content:"";position:absolute;inset:6px;border:2px dashed #ffd9b8;border-radius:9px;pointer-events:none}
+.watch svg{width:.95em;height:.95em}
+.watch span{font-variant-numeric:tabular-nums}
+.write{font-weight:700;color:#fff6e2;text-decoration:underline;text-underline-offset:.32em;text-decoration-thickness:2px;text-shadow:0 1px 5px #2a1013,0 0 14px #2a1013}
+
+@media (min-width:640px){
+ .opening{--u:min(calc(100vw/1440),calc(100svh/900))}
+ .scene{overflow:clip;margin-top:min(0px,calc(45svh - 32vw));mask:linear-gradient(#000 92.5%,#0000 99.5%)}
+ .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#3a1a1fcc 0,#3a1a1f66 38%,#0000 60%);mask:linear-gradient(#000 48%,#0000 74%)}
+ .scene .mercy{left:65.28%;top:18.18%;width:24.44%;height:53%}
+ .scene picture:before,.scene picture:after{content:"";position:absolute;z-index:1;top:0;left:0;width:14.62%;height:9.36%;background:url(/dawn/leaf-left.webp) 0 0/100% 100%}   /* the nearest layer; a phone's picture has no leaves, so it never loads them */
+ .scene picture:after{top:8.29%;left:auto;right:0;width:9.16%;height:27.75%;background-image:url(/dawn/leaf-right.webp)}
+ .hello{padding:calc(30*var(--u)) 0 0 calc(64*var(--u))}
+ .bar{position:absolute;top:calc(44*var(--u));right:calc(64*var(--u));display:flex;align-items:center;gap:calc(16*var(--u))}
+ .bar .strip{gap:max(12px,calc(30*var(--u)));padding:0 max(12px,calc(22*var(--u)))}
+ .bar nav a{padding:11px 0;font-size:max(13px,calc(17*var(--u)))}
+ .nametag{padding:calc(12*var(--u)) calc(28*var(--u)) calc(16*var(--u)) calc(26*var(--u));rotate:-1deg}
+ .opening h1{font-size:max(22px,calc(42*var(--u)))}
+ .role{margin-top:.25em;font-size:max(11.5px,calc(15.5*var(--u)))}
+ .says{margin:calc(10*var(--u)) 0 0 calc(30*var(--u));padding:.42em 1em .5em;font-size:max(15px,calc(22*var(--u)));rotate:.6deg}
+ .number{margin:calc(50*var(--u)) 0 0 calc(-2*var(--u));width:calc(838*var(--u))}
+ .counts{margin:calc(30*var(--u)) 0 0 calc(8*var(--u));padding:.3em .75em .42em;font-size:max(18px,calc(37*var(--u)));rotate:-1deg}
+ .proof{margin:calc(2*var(--u)) 0 0 calc(38*var(--u));padding:.4em .9em .5em;font-size:max(14px,calc(23.5*var(--u)));rotate:.5deg}
+ .go{display:flex;align-items:center;gap:calc(40*var(--u));margin:calc(32*var(--u)) 0 0 calc(8*var(--u))}
+ .watch{padding:max(12px,calc(19*var(--u))) max(22px,calc(33*var(--u))) max(13px,calc(21*var(--u)));font-size:max(15px,calc(23*var(--u)))}
+ .write{padding:max(10px,calc(12*var(--u))) 0;font-size:max(15px,calc(21*var(--u)))}
+}
+@media (max-width:639px){
+ .scene{mask:linear-gradient(#000 92%,#0000 99.5%)}
+ .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2a1013b3 0,#2a101380 34%,#0000 52%);mask:linear-gradient(#0000 40%,#000 49%,#000 56%,#0000 70%)}   /* the wall in shade behind "Write to me" */
+ .scene .mercy{left:53.74%;top:35.34%;width:42.69%;height:41.89%}
+ .bar{position:absolute;top:10px;left:10px;right:10px}
+ .bar .strip{width:100%;justify-content:space-between;padding:0 3.2vw}
+ .bar nav a{padding:12px 0;font-size:clamp(11px,3.45vw,16px)}
+ .hello{padding:64px 0 0 4.1vw}
+ .nametag{padding:.5em 1.1em .65em 1em;font-size:4.1vw;rotate:-1deg}
+ .opening h1{font-size:1.65em}
+ .role{margin-top:.2em;font-size:max(10.5px,.74em)}
+ .says{margin:6px 0 0 4vw;padding:.4em .8em .5em;font-size:max(14px,4vw);rotate:.6deg}
+ .number{margin:8.5vw 0 0;width:91.5vw}
+ .counts{margin:2.9vw 0 0;padding:.28em .7em .4em;font-size:max(17px,5.3vw);rotate:-1deg}
+ .proof{margin:2px 0 0 1.5vw;padding:.5em .8em .6em;width:46vw;font-size:max(13.5px,3.9vw);line-height:1.3;rotate:.5deg}
+ .go{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:5vw 0 0}
+ .watch{gap:.5em;padding:15px 15px 16px;font-size:max(14.5px,3.9vw)}
+ .write{padding:10px 4px;font-size:max(16px,4.4vw)}
+}
+
+/* The walk. Its own unit is 1% of the page's width: cqi inside, percentages for the places. */
+.growth{position:relative;padding:0;color:var(--plum);background:#2a1530;overflow-x:clip}
+.ground{position:absolute;z-index:1;top:0;left:0;width:100%}
+.ground img{display:block;width:100%;height:auto}
+.ground:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:34%;background:linear-gradient(#b4482000,#b4482040 16%,#7a2c5a8c 38%,#2a1445e0 60%,var(--night) 82%)}   /* dusk: the light turns red, then plum, then night */
+/* Its height is set by its width, so the browser can leave the walk until the screen is near it: a lighter first moment. */
+.walk{position:relative;z-index:3;container-type:inline-size;content-visibility:auto}
+.print,.hang,.thing,.scale,.cloth,.source{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)/var(--tall)*100%)}
+.print{aspect-ratio:85/195;height:auto;overflow:visible;translate:-50% -50%;rotate:calc(var(--r)*1deg);scale:calc(var(--flip,1)*var(--s,1)) var(--s,1);transition:opacity var(--slow),scale var(--slow)}
+.print.left{--flip:-1}
+.thing,.hang,.cloth{width:calc(var(--w)*1%)}
+.thing{margin:0}
+.thing img{width:100%;height:auto}
+.thing .on{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center}
+.thing b,.count b{font-family:var(--num);font-weight:400;font-variant-numeric:normal;letter-spacing:-.01em}
+.thing b{position:relative;z-index:0;display:inline-block;color:var(--c);line-height:1;white-space:nowrap}
+.thing b:before{content:attr(data-t);content:attr(data-t)/"";position:absolute;z-index:-1;inset:0;-webkit-text-stroke:.2em #fff3d6;paint-order:stroke;stroke-linejoin:round;filter:drop-shadow(0 .05em 0 #0004)}
+.thing .strip{max-width:min(12em,calc(var(--room,100)*1cqi - 6px));margin-top:.55em;padding:.32em .7em .42em;text-wrap:balance}
+.hang{height:auto;overflow:visible}
+.pole{fill:none;stroke:#b98d4e;stroke-width:9;stroke-linecap:round}
+.joints{fill:none;stroke:#7d5a2c;stroke-width:3}
+.hang .rope{stroke-width:3.4}
+.shirt{--c:#c8262c}.dress{--c:#1f3c8c}.fan{--c:#157a43}.pocket{--c:#b5530f}.tape{--c:#1f3c8c}
+.tape .was{--c:#6a4a33}
+.tape .on{inset:0;display:block}
+.tape b,.tape .strip{position:absolute}   /* the tape runs from the first number to the second */
+.tape .strip{max-width:none;white-space:nowrap}
+.scale{padding:.42em .9em .52em}
+.source{padding:.4em .9em .5em;translate:-50% 0;font-weight:600}
+
+/* The first days, sewn on a cloth with the dress's flowers around it */
+.cloth{box-sizing:border-box;border:var(--hem) solid #0000;border-radius:1cqi;background:linear-gradient(var(--paper) 0 0) padding-box,url(/dawn/navy.webp) 0 0/calc(var(--hem)*9) border-box;rotate:-.5deg;box-shadow:0 .55cqi 0 #16224e,0 1.4cqi 2.6cqi #0006}
+.cloth:after{content:"";position:absolute;inset:7px;border:2px dashed #5d6fa8;border-radius:.6cqi;pointer-events:none}
+.cloth h3{position:relative;margin:0;font:400 1em/1.1 var(--num);color:#1f3c8c}
+.chart{display:none;width:100%;height:auto;overflow:visible}
+.grid path{stroke:#cbb88d;stroke-width:1;fill:none}
+.grid .floor{stroke:#8d7a55;stroke-width:1.5}
+.grid text{fill:#6b5a3e;font-weight:600}
+.seam path{fill:none;stroke:#c8262c;stroke-linecap:round;stroke-linejoin:round}
+.seam .under{stroke:#0002}
+.hit{fill:#0000}
+.ring{fill:none;stroke:#fbeecb;opacity:.55}
+.knot{fill:#8e151b}
+.labels text{fill:var(--plum);font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:5;stroke-linejoin:round;pointer-events:none}
+.exact{opacity:0;fill:#6b5a3e;font-weight:600;pointer-events:none}
+.dot:hover .exact{opacity:1}
+.dot:hover .ring,.dot:hover .knot{opacity:1;stroke:#fbeecb;stroke-width:2}
+
+/* The count and the way past the walk, always in reach at the bottom of the screen */
+.walk{margin-bottom:calc(-32px - var(--strip))}   /* room for the strip below, which lies over the walk */
+.onward{position:sticky;z-index:4;bottom:16px;display:flex;align-items:center;width:max-content;height:var(--strip);margin:16px 0 16px var(--side)}
+.count{margin:0;padding:.55em .9em .65em;font-size:17px;rotate:-.6deg;font-variant-numeric:tabular-nums}
+.count b{display:inline-block;min-width:4.6em;font-size:1.12em;text-align:right;color:#ffd873}
+.onward a{z-index:1;display:flex;align-items:center;gap:7px;min-height:44px;margin-left:-4px;padding:0 1em;font-size:16px;rotate:.5deg}
+.onward a svg{width:15px;height:15px}
+
+@media (min-width:640px){
+ .growth{--strip:46px;margin-top:-28%}
+ .walk{aspect-ratio:100/172}
+ .print{width:2.5%}
+ .scale{--x:35;--y:4.4;max-width:24cqi;font-size:max(14px,1.35cqi);rotate:-1deg;text-wrap:balance}
+ .hang.one{--x:59.5;--y:25;--w:41.5}
+ .hang.two{display:none}
+ .thing{font-size:max(13px,1.42cqi)}
+ .thing b{font-size:4.9cqi}
+ .shirt{--x:62.4;--y:26.8;--w:20}.shirt .on{inset:39% 0 auto}
+ .dress{--x:82.6;--y:26.8;--w:14.6;--room:20.2}   /* the room for its label: twice the way from its middle to the screen's edge */
+ .dress .on{inset:34% 0 auto}.dress b{font-size:3.9cqi}
+ .fan{--x:5;--y:43;--w:21.5;rotate:-15deg}.fan .on{inset:20% 0 auto;rotate:15deg}
+ .pocket{--x:67.5;--y:62;--w:23;rotate:2deg}.pocket .on{inset:47% 0 auto}
+ .tape{--x:2.5;--y:85;--w:40}.tape b{right:2%;bottom:75%}.tape .was{right:auto;left:4%;bottom:80%;font-size:3.1cqi}.tape .strip{top:88%;left:24%;margin:0}
+ .cloth{--hem:2.1cqi;--x:12;--y:121;--w:76;padding:2cqi 1.6cqi 1cqi}
+ .cloth h3{font-size:max(22px,2.8cqi);padding-left:1.4cqi}
+ .chart.wide{display:block}
+ .wide text{font-size:19px}.wide .grid text,.wide .exact{font-size:16px}
+ .wide .seam path{stroke-width:6.5;stroke-dasharray:19 11}.wide .seam .under{translate:0 4px}.wide .ring{stroke-width:2}
+ .source{--x:50;--y:160;font-size:max(13px,1.15cqi)}
+}
+@media (max-width:639px){
+ .growth{--strip:78px;margin-top:-48.9%}
+ .ground:after{height:42%}   /* it starts higher, because the chart hides it here */
+ .walk{aspect-ratio:100/590}
+ .print{width:8.6%;left:calc(var(--px)*1%);top:calc(var(--py)/var(--tall-phone)*100%);rotate:calc(var(--pr)*1deg)}
+ .hang,.thing,.scale,.cloth,.source{top:calc(var(--y)/var(--tall-phone)*100%)}
+ .scale{--x:4;--y:15;max-width:36cqi;font-size:max(13.5px,3.7cqi);rotate:-1deg;text-wrap:balance}
+ .thing{font-size:max(14px,4cqi)}
+ .thing b{font-size:14cqi}
+ .hang.one{--x:33;--y:46;--w:70}.hang.two{--x:-3;--y:131;--w:60;scale:-1 1}
+ .shirt{--x:41;--y:49.6;--w:57}.shirt .on{inset:38% 0 auto}
+ .dress{--x:5;--y:133.4;--w:40;--room:50}.dress .on{inset:32% 0 auto}.dress b{font-size:12cqi}
+ .fan{--x:49;--y:197;--w:49;--room:52;rotate:9deg}.fan .on{inset:19% 0 auto;rotate:-9deg}.fan b{font-size:12.4cqi}
+ .pocket{--x:1;--y:288;--w:63;rotate:-2deg}.pocket .on{inset:47% 0 auto}
+ .tape{--x:43;--y:392;--w:55}.tape b{right:2%;bottom:75%;font-size:13cqi}.tape .was{right:auto;left:2%;bottom:80%;font-size:8.4cqi}.tape .strip{top:92%;left:6%;margin:0}
+ .cloth{--hem:3.4cqi;--x:3;--y:440;--w:94;border-radius:2.4cqi;padding:5cqi 3cqi 3cqi}
+ .cloth:after{inset:4px}
+ .cloth h3{font-size:7cqi;padding-left:3cqi}
+ .chart.phone{display:block}
+ .phone text{font-size:14px}.phone .grid text,.phone .exact{font-size:12.5px}
+ .phone .seam path{stroke-width:5;stroke-dasharray:13 8.5}.phone .seam .under{translate:0 3px}.phone .ring{stroke-width:1.5}
+ .source{--x:50;--y:552;font-size:max(12.5px,3.4cqi)}
+ .onward{flex-direction:column;align-items:flex-start;margin-left:16px}
+ .count{height:36px;padding:7px 14px 0 12px;font-size:14.5px}.count b{min-width:0}.onward a{margin:-3px 0 0 6px;font-size:15px}
+}
+
+@media (prefers-reduced-motion:no-preference){
+ .walking .print:not(.on){opacity:0;--s:1.35}
+ .letter{animation:swing 2.6s ease-out both}
+ @supports (animation-timeline:view()){
+  .hello{animation:rise linear both;animation-timeline:scroll();animation-range:0 90svh}
+  .scene .mercy{transform-origin:50% 100%;animation:near linear both;animation-timeline:scroll();animation-range:0 90svh}
+  .scene picture:before,.scene picture:after{--out:-2.4vw;animation:part linear both;animation-timeline:scroll();animation-range:0 90svh}
+  .scene picture:after{--out:2.4vw}
+  .cloth{view-timeline:--cloth block}
+  .seam{animation:sew linear both;animation-timeline:--cloth;animation-range:entry 45% contain 30%}
+ }
+}
+@keyframes swing{0%{rotate:3.2deg}28%{rotate:-2deg}52%{rotate:1.2deg}76%{rotate:-.5deg}to{rotate:0deg}}
+@keyframes rise{to{translate:0 -9svh}}
+@keyframes near{to{scale:1.025}}
+@keyframes part{to{translate:var(--out)}}
+@keyframes sew{from{clip-path:inset(-20px 100% -20px -20px)}to{clip-path:inset(-20px -20px -20px -20px)}}
+@media (hover:hover){.watch:hover{background:#b9301d;color:#fff6e2}.write:hover,.bar nav a:hover,.onward a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.3em}}

@@ -3,7 +3,6 @@
 // opens on the home.
 // "Guard" marks a check the site already passed when it was written: each was proven once with a deliberate break.
 import type { Page } from 'puppeteer-core';
-import { opening } from '../../src/content/episodes';
 import { clips } from '../../src/content/home';
 import { levels } from '../../src/content/levels';
 import { disconnect, open } from './helpers';
@@ -15,7 +14,6 @@ declare global {
 afterAll(disconnect);
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
-const scene: string[] = Object.values(opening.scene);
 
 /**
  * Clicks a link the way a reader taps it: scrolled to the middle of the screen first, then a moment for any pop-in to
@@ -49,7 +47,8 @@ test("a game card slides to its page without a reload, and BACK TO MENU slides b
     await tap(page, '#games li a');
     await page.waitForFunction(p => location.pathname === p, {}, levels[0].path);
     await page.waitForSelector('.level-end a[href="/#games"]');
-    await sleep(400);   // let the slide finish
+    // A click during the slide is lost, and on a busy computer the slide takes longer: wait until it has ended.
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-astro-transition'));
     await tap(page, '.level-end a[href="/#games"]');
     await page.waitForFunction(() => location.pathname === '/' && document.querySelector('#games') !== null);
     await sleep(400);
@@ -69,10 +68,11 @@ test('with motion on, a panel below the screen pops in as it scrolls into view',
       return { animation: s.animationName, opacity: Number(s.opacity), wholly: r.top >= 0 && r.bottom <= innerHeight };
     });
     // A scroll-driven animation takes hold with the page's first drawn frame; read before it, the panel still looks shown.
-    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const drawn = () => page.evaluate(async () => { for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r)); });
+    await drawn();
     expect(await panel(), 'the level end, below the screen').toEqual({ animation: 'pop', opacity: 0, wholly: false });
     await page.evaluate(() => document.querySelector('.level-end.pop')!.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await sleep(100);
+    await drawn();
     expect(await panel(), 'the level end, scrolled in').toEqual({ animation: 'pop', opacity: 1, wholly: true });
   } finally {
     await close();
@@ -123,7 +123,7 @@ test('with motion turned off nothing animates: no hover, transition or page slid
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'scrolling to a section').toBe('auto');
     await page.hover('#games li a');
     expect(await running(), 'hovering a game card').toEqual([]);
-    const durations = await page.evaluate(() => [...document.querySelectorAll('a.trailer, #games li img, .place img, .shot img, .moving, .bar a')]
+    const durations = await page.evaluate(() => [...document.querySelectorAll('a.trailer, #games li img, .place img, .shot img, .print, .bar a')]
       .flatMap(e => getComputedStyle(e).transitionDuration.split(', ')));
     expect([...new Set(durations)], 'transitions').toEqual(['0s']);
     await page.click('#games li a');
@@ -138,7 +138,7 @@ test('with motion turned off nothing animates: no hover, transition or page slid
   }
 });
 
-test('before a tap the home loads no video but the opening scene; a clip link opens the player, which plays only that clip', async () => {
+test('before a tap the home loads no video; a clip link opens the player, which plays only that clip', async () => {
   for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     const { page, requests, errors, close } = await open('/', { width, height });
     try {
@@ -147,7 +147,7 @@ test('before a tap the home loads no video but the opening scene; a clip link op
         scrollTo({ top: 0, behavior: 'instant' });
       });
       await page.waitForNetworkIdle({ idleTime: 300 });
-      const videos = () => requests.map(u => new URL(u).pathname).filter(p => /\.(mp4|vtt)$/.test(p) && !scene.includes(p));
+      const videos = () => requests.map(u => new URL(u).pathname).filter(p => /\.(mp4|vtt)$/.test(p));
       expect(videos(), `before a tap at ${width} px`).toEqual([]);
       await tap(page, 'a[data-clip="door"]');
       expect(await playing(page), 'the clip plays').toBe(true);

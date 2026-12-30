@@ -20,13 +20,17 @@ test('literalTransitionTimes finds literal times and skips var(--dur)', () => {
   expect(literalTransitionTimes('a{transition:color var(--dur) ease;--transition-x:3s;transition-delay:2s}')).toEqual([]);
 });
 
-test('ships only the router and the one script', () => {   // design: ClientRouter plus one small sound script
+test("ships only the router, the one script, and the home's one line that lays the page out before them", () => {   // design: ClientRouter plus one small sound script
   const astro = files('src/**/*.astro');
   expect(astro.filter(f => read(f).includes('<script'))).toEqual(['src/layouts/Base.astro']);
-  expect(read('src/layouts/Base.astro').match(/<script\b/g)).toHaveLength(1);
+  expect(read('src/layouts/Base.astro').match(/<script\b/g)).toHaveLength(2);
   expect(read('src/layouts/Base.astro')).toMatch(/import\s+['"]\.\.\/scripts\/sound(\.ts)?['"]/);
   expect(astro.filter(f => /\bClientRouter\b/.test(read(f)))).toEqual(['src/layouts/Base.astro']);
-  for (const f of distHtmlFiles()) for (const s of parse(read(f)).querySelectorAll('script')) {
+  // Not in a module, which would run after the router: the router reads the scroll position first thing, and so would do
+  // the home's whole first layout inside a script, 120 ms that a phone then spends blocked.
+  const plain = distHtmlFiles().flatMap(f => parse(read(f)).querySelectorAll('script:not([type])').map(s => [f, s.text, s.nextElementSibling === null]));
+  expect(plain).toEqual([['dist/index.html', 'document.body.offsetHeight', true]]);
+  for (const f of distHtmlFiles()) for (const s of parse(read(f)).querySelectorAll('script[type]')) {
     expect([f, s.getAttribute('type')]).toEqual([f, 'module']);
     const src = s.getAttribute('src');
     if (src) expect(src, f).toMatch(/^\/_astro\/[^/]+\.js$/);
@@ -79,11 +83,11 @@ test('BACK TO MENU plays the back blip on every page that shows it', () => {   /
   expect(backs.filter(([, cue]) => cue !== 'back')).toEqual([]);
 });
 
-test("motion: keyframes only for the pop-in, the street and Astro's page transitions, and nothing loops", () => {
+test("motion: keyframes only for the pop-in, the opening, the red thread, the street and Astro's page transitions, and nothing loops", () => {
   const css = allCss();
   const names = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]);
   expect(names).toContain('pop');
-  expect(names.filter(n => n !== 'pop' && n !== 'along' && !/^astro[A-Z]/.test(n))).toEqual([]);
+  expect(names.filter(n => !['pop', 'swing', 'rise', 'near', 'part', 'sew', 'along'].includes(n) && !/^astro[A-Z]/.test(n))).toEqual([]);
   expect(css).not.toMatch(/\binfinite\b/);
   expect(literalTransitionTimes(css)).toEqual([]);
   expect(src).toMatch(/--dur:\s*120ms/); expect(src).toMatch(/prefers-reduced-motion:\s*reduce\)\s*{[^}]*--dur:\s*0s/);

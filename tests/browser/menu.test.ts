@@ -4,12 +4,12 @@ import { disconnect, open } from './helpers';
 
 afterAll(disconnect);
 
-test.each([[1440, 900], [390, 844]])('at %i × %i the first screen holds his name, his sentence, the trailer, the top bar and the sound switch',
+test.each([[1440, 900], [390, 844]])('at %i × %i the first screen holds his name, his sentence, the episode, the top bar and the sound switch',
   async (width, height) => {
     const { page, close } = await open('/', { width, height });
     try {
       await page.waitForSelector('[data-mute]:not([hidden])', { timeout: 2000 });
-      const boxes = await page.evaluate(() => ['h1', '.says', 'a.trailer', 'a.write', '.bar a[href="#episodes"]', '.bar a[href="#contact"]', '.bar [data-mute]']
+      const boxes = await page.evaluate(() => ['h1', '.says', 'a.watch', 'a.write', '.bar a[href="#episodes"]', '.bar a[href="#contact"]', '.bar [data-mute]']
         .map(s => {
           const e = document.querySelector(s)!, r = e.getBoundingClientRect();
           return { s, top: r.top, bottom: r.bottom, shown: window.__look.visible(e) };

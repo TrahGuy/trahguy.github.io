@@ -1,39 +1,42 @@
 ---
-// The opening, like a movie: Tito Baloy and Isko at the store at night, his title, his name, one sentence and two ways
-// on. The still comes first, always; src/scripts/opening.ts lays the silent moving scene over it once the page has
-// loaded, unless the visitor asked for less motion or data, or the connection is slow. A phone gets a tighter crop.
+// The opening: Mercy's door at dawn, the last scene of the first Sa Purok Namin episode, made again by the episode's own
+// studio as one wide picture, and what that episode did, in cloth letters on her washing line. The house, Mercy and, on a
+// laptop, the leaves in front (dawn.css) are paper layers, so they part a little as the page scrolls. A phone gets its own
+// crop of the house. The walk (Growth.astro) begins at the foot of her steps.
+import ClothNumber from './ClothNumber.astro';
 import MuteButton from './MuteButton.astro';
 import { lengthLabel } from '../content/clip';
-import { opening, show } from '../content/episodes';
+import { mercy, opening } from '../content/episodes';
+import { headline } from '../content/growth';
 import { inputs } from '../content/inputs';
 ---
 
 <section class="opening" id="top" aria-labelledby="headline">
   <div class="scene">
     <picture>
-      <source media="(max-width: 699px), (max-aspect-ratio: 5/4)" srcset="/street/opening-phone.webp" width="1068" height="880" />
-      <img src="/street/opening.webp" width="1920" height="1080" fetchpriority="high" alt={opening.alt} />
+      <source media="(max-width: 639px)" srcset="/dawn/door-phone-800.webp 800w, /dawn/door-phone-1200.webp 1200w" sizes="100vw" width="800" height="2191" />
+      <img class="door" src="/dawn/door-1600.webp" srcset="/dawn/door-1600.webp 1600w, /dawn/door-2400.webp 2400w" sizes="100vw"
+        width="1600" height="1983" fetchpriority="high" alt={opening.door} />
     </picture>
-    <video class="moving" muted loop playsinline preload="none" width="1920" height="1080" aria-hidden="true" tabindex="-1"
-      data-wide={opening.scene.wide} data-phone={opening.scene.phone}></video>
+    <img class="mercy" src="/dawn/mercy-432.webp" srcset="/dawn/mercy-432.webp 432w, /dawn/mercy-742.webp 742w" sizes="(max-width: 639px) 43vw, 25vw"
+      width="432" height="1161" alt={opening.mercy} />
   </div>
   <header class="bar">
-    <a class="signature" href="#top">Michael Romero</a>
-    <nav aria-label="Main"><a href="#episodes">Episodes</a><a href="#process">How it’s made</a><a href="#work">More work</a><a href="#contact">Contact</a></nav>
+    <nav class="strip" aria-label="Main"><a href="#episodes">Episodes</a><a href="#growth">Growth</a><a href="#process">How it’s made</a><a href="#work">More work</a><a href="#contact">Contact</a></nav>
     <MuteButton plain />
   </header>
-  <div class="title">
-    <p class="credit">{opening.role}</p>
-    <h1 id="headline">Michael <em>Romero</em></h1>
-    <p class="says">{opening.line}</p>
+  <div class="hello">
+    <div class="nametag strip"><h1 id="headline">Michael Romero</h1> <p class="role">{opening.role}</p></div>
+    <p class="says strip dark">{opening.line}</p>
+    <p class="number"><span class="visually-hidden">{headline}</span><ClothNumber text={headline} /></p>
+    <p class="counts strip">{opening.counts}</p>
+    <p class="proof strip dark">{opening.proof}</p>
     <div class="go">
-      <a class="trailer" href="/episodes/trailer.mp4" data-clip="trailer" data-name={`${show.name} ${show.starring}`} data-credit={show.credit}
-        data-poster="/episodes/trailer.webp" data-subtitles="/episodes/trailer.en.vtt" data-cue="open" data-astro-prefetch="false">
-        <svg aria-hidden="true"><use href="#i-play" /></svg>{opening.trailer} <span>· {lengthLabel(opening.trailerSeconds)}</span></a>
+      <a class="watch" href={`/purok/${mercy.slug}.mp4`} data-clip={mercy.slug} data-name={mercy.name} data-credit={mercy.credit}
+        data-poster={`/purok/${mercy.slug}.webp`}
+        data-subtitles={`/purok/${mercy.slug}.en.vtt`} data-cue="open" data-astro-prefetch="false">
+        <svg aria-hidden="true"><use href="#i-play" /></svg>{opening.watch} <span>· {lengthLabel(mercy.seconds)}</span></a>
       <a class="write" href={`mailto:${inputs.email}`}>{opening.write}</a>
     </div>
   </div>
-  <button type="button" class="hold" data-hold aria-pressed="false" aria-label={opening.pause} hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" /><path class="go-on" d="M8 4.6 19 12 8 19.4z" /></svg>
-  </button>
 </section>

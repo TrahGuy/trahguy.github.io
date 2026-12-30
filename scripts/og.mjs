@@ -1,13 +1,18 @@
-// Draw the link-preview images: the home's in its cinematic look, the others in the game look, each picture framed in
+// Draw the link-preview images: the home's is its own opening, the others are in the game look, each picture framed in
 // ink on the sky.
-//   node scripts/og.mjs
+//   node scripts/og.mjs   (after npm run build; then build again, so dist/ gets the new pictures)
 // Rewrites the home's preview, one per level page and one per bonus level, the same way every time: 1200 × 630 JPEG,
-// sRGB, no metadata (sharp writes none unless asked to). Only the home's has text, set in the home's own Georgia and
-// Segoe UI: run this on Windows, which has both. Two older home previews stay served, because links shared before still
-// show them: home.jpg (until 22 Dec 2026) and michael-romero-video-producer.jpg (until tier 5). home.jpg's source sits in
-// src/og-source/, outside src/assets, so the site's image glob never serves it; each level uses its project's first
-// still; each bonus level's shows four of its clips' frames (src/og-source/<level>/) as 9:16 pictures in a row.
+// sRGB, no metadata (sharp writes none unless asked to). The home's is photographed from the built page in Chrome, in the
+// page's own Segoe UI: run this on Windows, which has it. Three older home previews stay served, because links shared
+// before still show them: home.jpg (until 22 Dec 2026), michael-romero-video-producer.jpg (until tier 5) and
+// kaya-pala-street.jpg (until tier 6). home.jpg's source sits in src/og-source/, outside src/assets, so the site's image
+// glob never serves it; each level uses its project's first still; each bonus level's shows four of its clips' frames
+// (src/og-source/<level>/) as 9:16 pictures in a row.
+import { Launcher } from 'chrome-launcher';
+import puppeteer from 'puppeteer-core';
 import sharp from 'sharp';
+import { headline, picture } from '../src/content/growth.ts';
+import { startPreview } from './preview.mjs';
 
 const W = 1200, H = 630;
 const INK = '#1f1147';
@@ -35,21 +40,27 @@ const frame = svg(W, H, inkBox(top + LIP) + inkBox(top));   // the lip, then the
 const corners = svg(PICTURE.width, PICTURE.height,
   `<rect width="${PICTURE.width}" height="${PICTURE.height}" rx="${RADIUS - BORDER}"/>`);
 
-// The home's preview: its opening screen as a card. The picture is the show's cover art at the card's height, set
-// right; the shade and the lettering follow src/styles/street.css.
-const HOME = { out: 'public/og/kaya-pala-street.jpg', source: 'src/og-source/kaya-pala-street.webp' };
-const lettering = svg(W, H, `<defs>
-  <linearGradient id="side"><stop offset=".07" stop-color="#0c0824"/><stop offset=".3" stop-color="#0c0824" stop-opacity=".9"/>
-    <stop offset=".5" stop-color="#0c0824" stop-opacity="0"/></linearGradient></defs>
-  <rect width="${W}" height="${H}" fill="url(#side)"/>
-  <text x="64" y="204" font-family="Segoe UI" font-weight="700" font-size="29" letter-spacing="3" fill="#ffb703">AI ANIMATION PRODUCER</text>
-  <g font-family="Georgia" font-size="134" letter-spacing="-7"><text x="58" y="342" fill="#fff3dc">Michael</text>
-    <text x="58" y="466" fill="#ffb703" font-style="italic">Romero</text></g>`);
-const scene = await sharp(HOME.source).resize({ height: H }).png().toBuffer({ resolveWithObject: true });
-await sharp({ create: { width: W, height: H, channels: 3, background: '#0c0824' } })
-  .composite([{ input: scene.data, left: W - scene.info.width, top: 0 }, { input: lettering }])
-  .toColourspace('srgb').jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toFile(HOME.out);
-console.log(`og: ${HOME.out} from ${HOME.source}`);
+// The home's preview: the number and Mercy's door, as the page itself shows them, so the two can't differ. What a picture
+// can't use is left out (the menu, the buttons, half of the last line), and the words are larger, because a chat shows it small.
+const preview = await startPreview(4323);
+const chrome = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || Launcher.getInstallations()[0], headless: true });
+try {
+  const page = await chrome.newPage();
+  await page.setViewport({ width: W, height: H });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);   // the letters hang still
+  await page.goto(`${preview.base}/`, { waitUntil: 'load' });
+  const shown = await page.$eval('.opening .number', e => e.textContent.trim());
+  if (shown !== headline) throw new Error(`og: the built page still shows ${shown}, not ${headline}; run npm run build first`);
+  await page.$eval('.opening .proof', e => { e.textContent = e.textContent.split(', on ')[0]; });
+  await page.addStyleTag({ content: `.bar,.says,.go{display:none!important} .opening{--u:.8px} .opening h1{font-size:39px} .role{font-size:17px}
+    .number{margin-top:34px} .counts{margin-top:20px;font-size:45px} .proof{font-size:32px}` });
+  await sharp(await page.screenshot({ type: 'png' })).toColourspace('srgb')
+    .jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toFile(`public${picture}`);
+  console.log(`og: public${picture} from the built home page`);
+} finally {
+  await chrome.close();
+  preview.stop();
+}
 
 for (const [out, source] of Object.entries(PREVIEWS)) {
   const picture = await sharp(source).resize({ ...PICTURE, fit: 'cover' }).ensureAlpha()

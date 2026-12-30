@@ -1,6 +1,8 @@
-// Kaya Pala Street: the opening's words, the trailer and the episodes, in street order. To add an episode, add one entry
-// here and its three files in public/episodes/ (<slug>.mp4, <slug>.en.vtt, <slug>.webp): the street grows by one place.
-// The words come from Maykel's approved copy (23 Dec 2026).
+// The opening's words, Mercy's episode, and Kaya Pala Street: its trailer and its episodes, in street order. To add an
+// episode to the street, add one entry here and its three files in public/episodes/ (<slug>.mp4, <slug>.en.vtt,
+// <slug>.webp): the street grows by one place. The words come from Maykel's approved copy (23 and 29 Dec 2026).
+import { before, time } from './growth';
+
 export interface Episode {
   slug: string;      // its files: /episodes/<slug>.mp4, .en.vtt (English subtitles) and .webp (poster)
   sign: string;      // the sign over its door
@@ -14,15 +16,22 @@ export interface Episode {
 
 export const opening = {
   role: 'AI Animation Producer',
-  line: 'I direct, AI builds, and the same characters come back in every episode.',
-  trailer: 'Play the trailer',
-  trailerSeconds: 30,
+  line: 'I direct, AI builds, and millions watch.',
+  counts: 'views on one episode',
+  proof: `in ${time}, with no ads, on a page that had ${before} followers`,
+  watch: 'Watch the episode',
   write: 'Write to me',
-  alt: 'Tito Baloy, a big man with a thick moustache and a gold tooth, boasts with one finger up outside a store at night. The boy beside him, Isko, frowns and looks away.',
-  // The moving scene, laid over the still once the page has loaded (src/scripts/opening.ts). A silent loop. The stills
-  // (public/street/opening.webp and opening-phone.webp) are its own first frame, so nothing jumps when it starts.
-  scene: { wide: '/street/opening.mp4', phone: '/street/opening-phone.mp4' },
-  pause: 'Pause the moving picture',
+  door: 'A small house at dawn, with a tin roof, a blue bucket at the water pump and a light behind its open door',
+  mercy: 'Mercy, in a blue flowered dress with a measuring tape around her neck, stands in the doorway and looks up at you',
+} as const;
+
+// The first episode of Sa Purok Namin. Its files: public/purok/mercy.mp4, mercy.en.vtt (English subtitles) and mercy.webp
+// (poster).
+export const mercy = {
+  slug: 'mercy',
+  name: 'Sa Purok Namin: Someone Comes Home to Mercy',
+  seconds: 166,
+  credit: 'In Tagalog with English subtitles. The voices are AI voices. I directed it and approved the final cut.',
 } as const;
 
 export const show = {
@@ -30,6 +39,9 @@ export const show = {
   starring: 'starring Tito Baloy',
   meaning: 'Kaya pala means: so that’s why!',
   about: 'Tito Baloy is wrong about everything. A calm narrator sets him right, and you learn something true in about a minute.',
+  same: 'The same characters come back in every episode.',
+  trailer: 'Play the trailer',
+  trailerSeconds: 30,
   skip: 'Skip the street',
   credit: 'In Tagalog with English subtitles. The voices are AI voices. I directed it and approved the final cut.',
 } as const;

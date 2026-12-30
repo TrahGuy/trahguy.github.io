@@ -4,8 +4,8 @@
 // home, and the sounds with their mute button. Without it, each clip link on the home opens the clip file, the bonus
 // clips play from their own controls, every page switch is a normal page load, and the site is silent.
 
-import './opening';
 import './street';
+import './walk';
 import { CUE_FILE, hoverAllowed, parseCue, readMuted, soundsFor, writeMuted, type Cue } from './sound-core';
 
 // The bonus levels' clips: each one's play button plays its video inline and steps aside. While it shows, the video's
@@ -83,10 +83,8 @@ document.addEventListener('astro:page-load', () => {
 });
 
 // One video at a time: one starting pauses every other. play doesn't bubble, so this listens in the capture phase.
-// The site's mute is for its sounds only: a video keeps its own sound. The opening's silent scene (video.moving) looks
-// after itself, and never counts as a video playing.
+// The site's mute is for its sounds only: a video keeps its own sound.
 document.addEventListener('play', event => {
-  if (event.target instanceof Element && event.target.matches('.moving')) return;
   for (const video of document.querySelectorAll('video')) if (video !== event.target) video.pause();
 }, true);
 
@@ -139,7 +137,7 @@ function load(audio: AudioContext, cues: readonly Cue[]) {
 }
 
 /** Whether a video on the page is playing: the interface keeps quiet while one does. */
-const videoPlaying = () => [...document.querySelectorAll<HTMLVideoElement>('video:not(.moving)')].some(v => !v.paused && !v.ended && v.readyState > 2);
+const videoPlaying = () => [...document.querySelectorAll('video')].some(v => !v.paused && !v.ended && v.readyState > 2);
 
 /** Stops the cue that is sounding, with a 15 ms fade so the cut doesn't click. */
 function stopSound() {
@@ -181,9 +179,7 @@ function play(cue: Cue) {
 }
 
 // A cue still sounding stops as a video starts, so it never runs over the video's own opening sound.
-document.addEventListener('playing', event => {
-  if (!(event.target instanceof Element && event.target.matches('.moving'))) stopSound();
-}, true);
+document.addEventListener('playing', stopSound, true);
 
 /** Shows each mute button and sets it to the muted state: for the first page and after every page switch. */
 function showMute() {

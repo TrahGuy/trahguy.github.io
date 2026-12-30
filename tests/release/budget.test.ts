@@ -6,8 +6,9 @@ const LIMIT = 500_000;
 /**
  * What a first visit to a page downloads before any scrolling: the HTML; its stylesheets and every url() in them or in
  * its inline styles (fonts, background pictures); its font preloads; its scripts and module preloads, with every file
- * they import statically; every <img> not marked lazy; and every video poster. Each file counts once, as its site
- * path. Throws on a file that isn't in dist/, so a broken path, or a file from another site, can't shrink the total.
+ * they import statically; every <img> not marked lazy, in the largest of the sizes it offers any screen; every picture
+ * inside a drawing; and every video poster. Each file
+ * counts once, as its site path. Throws on a file that isn't in dist/, so a broken path, or a file from another site, can't shrink the total.
  */
 function pageWeight(htmlFile: string): { total: number; counted: string[] } {
   const urlPath = '/' + htmlFile.replace(/^dist\//, '').replace(/index\.html$/, '');
@@ -39,8 +40,12 @@ function pageWeight(htmlFile: string): { total: number; counted: string[] } {
       const imported = count(dep, script.path);
       if (imported.added) scripts.push(imported);
     }
-  for (const src of doc.querySelectorAll('img').filter(i => i.getAttribute('loading') !== 'lazy').map(i => i.getAttribute('src') ?? ''))
-    count(src, urlPath);
+  const bytes = (url: string) => { const file = resolveDist(new URL(url, SITE + urlPath).pathname); if (!file) throw new Error(`${urlPath}: ${url} is not in dist/`); return statSync(file).size; };
+  for (const img of doc.querySelectorAll('img').filter(i => i.getAttribute('loading') !== 'lazy')) {
+    const offers = [img, ...(img.closest('picture')?.querySelectorAll('source') ?? [])].flatMap(e => (e.getAttribute('srcset') ?? '').split(',').map(s => s.trim().split(/\s+/)[0]).filter(Boolean));
+    count([img.getAttribute('src') ?? '', ...offers].reduce((a, b) => (bytes(b) > bytes(a) ? b : a)), urlPath);
+  }
+  for (const cloth of attr('svg image', 'href')) count(cloth, urlPath);
   for (const poster of attr('video[poster]', 'poster')) count(poster, urlPath);
   return { total, counted };
 }
@@ -53,11 +58,11 @@ test("the budget counts what it should: a bonus level includes its clips' poster
   expect(pageWeight('dist/lamplight-pixels/index.html').counted).toContain('/shorts/the-pool.webp');
 });
 
-test("the home's first download holds its opening picture, one game font for the street's signs, and no other picture or video", () => {
+test("the home's first download holds the door, Mercy, a laptop's leaves and the number's four cloths, the two game fonts, and no other picture or video", () => {
   const { counted } = pageWeight('dist/index.html');
-  expect(counted).toContain('/street/opening.webp');
-  expect(counted.filter(u => /\.(ttf|otf|woff2?)$/i.test(u))).toHaveLength(1);
-  expect(counted.filter(u => /^\/(episodes|making|home|shorts)\/|\.mp4$/.test(u))).toEqual([]);
+  expect(counted.filter(u => /\.(ttf|otf|woff2?)$/i.test(u))).toHaveLength(2);
+  expect(counted.filter(u => /\.(webp|jpe?g|png|avif|mp4)$/.test(u)).sort())
+    .toEqual(['door-2400', 'green', 'leaf-left', 'leaf-right', 'mercy-742', 'navy', 'purple', 'red'].map(f => `/dawn/${f}.webp`));
 });
 
 test(`every page's first download is ${LIMIT.toLocaleString('en-US')} bytes or less`, () => {

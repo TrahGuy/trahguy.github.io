@@ -20,6 +20,10 @@ interface Props {
         <h2 id="show-title"><b>{show.name}</b> <span>{show.starring}</span></h2>
         <p class="meaning">{show.meaning}</p>
         <p class="about">{show.about}</p>
+        <p class="same">{show.same}</p>
+        <a class="trailer" href="/episodes/trailer.mp4" data-clip="trailer" data-name={`${show.name} ${show.starring}`} data-credit={show.credit}
+          data-poster="/episodes/trailer.webp" data-subtitles="/episodes/trailer.en.vtt" data-cue="open" data-astro-prefetch="false">
+          <svg aria-hidden="true"><use href="#i-play" /></svg>{show.trailer} <span>· {lengthLabel(show.trailerSeconds)}</span></a>
       </div>
       <ul class="places">
         {episodes.map(e => (

@@ -1,6 +1,7 @@
 // Kaya Pala Street on a laptop, where the page's scroll moves it (src/styles/street.css). Two jobs CSS can't do: bring
-// the place that keyboard focus lands on into view, and move the street in a browser without scroll timelines. And one
-// for the scene below it: hand the draft-to-finished slider's value to the stylesheet.
+// the place (or the trailer at the street's start) that keyboard focus lands on into view, and move the street in a
+// browser without scroll timelines. And one for the scene below it: hand the draft-to-finished slider's value to the
+// stylesheet.
 const PINNED = '(min-width:900px) and (min-height:520px) and (prefers-reduced-motion:no-preference)';
 
 /** The street and how far it travels: the page scrolls as far down as the street moves along. */
@@ -10,7 +11,7 @@ function street() {
 }
 
 document.addEventListener('focusin', event => {
-  const place = event.target instanceof Element && event.target.matches(':focus-visible') ? event.target.closest<HTMLElement>('.place') : null;
+  const place = event.target instanceof Element && event.target.matches(':focus-visible') ? event.target.closest<HTMLElement>('.place, .gate') : null;
   const track = place?.closest<HTMLElement>('.track');
   const s = place && street();
   if (!place || !track || !s) return;

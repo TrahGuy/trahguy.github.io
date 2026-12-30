@@ -15,7 +15,7 @@ interface Props {
   ogImage: string;
   ogImageAlt: string;
   notFound?: boolean;   // the 404 page: GitHub serves it at every missing address, so it claims none
-  home?: boolean;       // the home page, in its own cinematic look: no sky, one game font (its street's signs) and no top bar (its opening
+  home?: boolean;       // the home page, in its own cinematic look: no sky, the game fonts further down only and no top bar (its opening
                         // screen holds its skip link, name, links and mute button); its own footer holds #contact;
                         // and its sounds are the quiet cinematic set
 }
@@ -36,12 +36,12 @@ const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefi
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <Font cssVariable="--font-display" preload={!home} />
-    {!home && <Font cssVariable="--font-label" preload />}
+    <Font cssVariable="--font-label" preload={!home} />
     <meta name="description" content={description} />
     {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <meta name="theme-color" content={home ? '#0c0824' : '#2f86ff'} />
+    <meta name="theme-color" content={home ? '#fcd6c1' : '#2f86ff'} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={copy.name} />
     <meta property="og:title" content={ogTitle} />
@@ -89,5 +89,8 @@ const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefi
     <script>
       import '../scripts/sound.ts';
     </script>
+    {/* The home is laid out here, once, before any script: the router's first act is to read the scroll position, which
+        would otherwise do that whole layout inside it. */}
+    {home && <script is:inline>document.body.offsetHeight</script>}
   </body>
 </html>

@@ -1,8 +1,10 @@
-// The home page, tier 5, read from the built page: the opening, the street of episodes, one scene from draft to
-// finished, the dated results, what he can do, the older work, the contact and the player. The words are those of his
-// copy (23 and 24 Dec 2026), typed here on purpose: a change to them should fail until it is approved.
+// The home page, tier 6, read from the built page: Mercy's door and the big number, the walk past the growth, the street
+// of episodes, one scene from draft to finished, what he can do, the older work with its dated views, the contact and the
+// player. The words are those of his copy (23, 24 and 29 Dec 2026), typed here on purpose: a change to them should fail
+// until it is approved. The growth numbers are not typed: src/content/growth.ts holds them, and its own test checks them.
 import { parse, type HTMLElement } from 'node-html-parser';
 import { episodes } from '../../src/content/episodes';
+import { headline, prints, readings, short, since, source, things, time } from '../../src/content/growth';
 import { clips } from '../../src/content/home';
 import { inputs } from '../../src/content/inputs';
 import { levels } from '../../src/content/levels';
@@ -17,29 +19,65 @@ beforeAll(() => {
   doc = loadPage('/');
 });
 
-test("the opening: his title, his name as the page's one h1, and the sentence he chose (23 Dec 2026)", () => {
+test("the opening: his name as the page's one h1, his title and the sentence he chose (29 Dec 2026)", () => {
   expect(texts('h1')).toEqual(['Michael Romero']);
-  expect(text('.opening .credit')).toBe('AI Animation Producer');   // the stylesheet shows it in capitals
-  expect(text('.opening .says')).toBe('I direct, AI builds, and the same characters come back in every episode.');
+  expect(text('.opening .role')).toBe('AI Animation Producer');   // the stylesheet shows it in capitals
+  expect(text('.opening .says')).toBe('I direct, AI builds, and millions watch.');
 });
 
-test("the opening's two ways on: Play the trailer with its length, then Write to me", () => {
-  expect(doc.querySelectorAll('.opening .go a').map(a => normalize(a.text))).toEqual(['Play the trailer · 0:30', 'Write to me']);
+test('the big number, always on one episode: what it counts, how fast it came and from how many followers', () => {
+  const p = doc.querySelector('.opening .number')!;
+  expect(normalize(p.querySelector('.visually-hidden')!.text)).toBe(headline);   // real words, for a screen reader and a search
+  expect(p.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+  expect(p.querySelectorAll('.letter')).toHaveLength(headline.length);
+  expect(text('.opening .counts')).toBe('views on one episode');
+  expect(text('.opening .proof')).toBe(`in ${time}, with no ads, on a page that had 92 followers`);
+});
+
+test("the opening's two ways on: Watch the episode with its length, then Write to me", () => {
+  expect(doc.querySelectorAll('.opening .go a').map(a => normalize(a.text))).toEqual(['Watch the episode · 2:46', 'Write to me']);
   expect(doc.querySelector('.opening .write')!.getAttribute('href')).toBe('mailto:maykelromero95@gmail.com');
 });
 
-test('the skip link comes first, then the top bar: his name, Episodes, How it’s made, More work, Contact and the sound switch', () => {
+test('the skip link comes first, then the top bar: Episodes, Growth, How it’s made, More work, Contact and the sound switch', () => {
   expect(link(doc.querySelector('a, button')!)).toEqual(['Skip to videos', '#episodes']);
   const bar = doc.querySelector('.opening header')!;
-  expect(bar.querySelectorAll('a').map(link)).toEqual([['Michael Romero', '#top'], ['Episodes', '#episodes'],
+  expect(bar.querySelectorAll('a').map(link)).toEqual([['Episodes', '#episodes'], ['Growth', '#growth'],
     ['How it’s made', '#process'], ['More work', '#work'], ['Contact', '#contact']]);
   expect(bar.querySelectorAll('button[data-mute]')).toHaveLength(1);
+});
+
+test('the walk: a footprint for every 100,000 views, the count beside a way past it, and each number in its words', () => {
+  const s = doc.querySelector('#growth')!;
+  expect(normalize(s.querySelector('h2')!.text)).toBe('Growth');
+  expect(s.querySelectorAll('.print')).toHaveLength(prints);
+  expect(normalize(s.querySelector('.scale')!.text)).toBe('1 footprint = 100,000 views');
+  expect(normalize(s.querySelector('.count')!.text)).toBe(`${(prints * 100_000).toLocaleString('en-US')} views`);   // the whole walk, before any script counts it
+  expect(link(s.querySelector('.onward a')!)).toEqual(['Skip to the episodes', '#episodes']);
+  expect(s.querySelectorAll('.thing').map(t => normalize(t.text))).toEqual([`${things[0].number} people reached`, `${things[1].number} of views came from non-followers`,
+    `${things[2].number} views that lasted a minute or more`, `${things[3].number} reactions`, `92 to ${things[4].number} followers in ${time}`]);
+  expect(normalize(s.querySelector('.source')!.text)).toBe(source);
+});
+
+test('the first days as a sewn thread, once for a laptop and once for a phone, and every reading in a table', () => {
+  const last = readings.at(-1)!;
+  const s = doc.querySelector('#growth .cloth')!;
+  expect(normalize(s.querySelector('h3')!.text)).toBe(`The first ${time}`);
+  expect(s.querySelectorAll('svg[role=img]').map(g => g.getAttribute('aria-label'))).toEqual(Array(2).fill(
+    `Views of the episode: 1,786 after 2 hours, 1.97M after 18 hours, 3.05M after 1 day, ${short(last.views)} after ${since(last)}`));
+  expect(s.querySelectorAll('tbody tr').map(r => r.querySelectorAll('th, td').map(c => normalize(c.text))))
+    .toEqual(readings.map(r => [`${r.h} h ${r.m} min`, r.views.toLocaleString('en-US')]));
 });
 
 test('the street: the show, what its name means, and the way past it', () => {
   expect(['.gate h2', '.gate .meaning', '.gate .about'].map(text)).toEqual(['Kaya Pala, starring Tito Baloy', 'Kaya pala means: so that’s why!',
     'Tito Baloy is wrong about everything. A calm narrator sets him right, and you learn something true in about a minute.']);
   expect(link(doc.querySelector('.street .skipstreet')!)).toEqual(['Skip the street', '#process']);
+});
+
+test("the street's gate also holds the trailer with its length, and the line that opened the page before (23 Dec 2026)", () => {
+  expect(text('.gate .same')).toBe('The same characters come back in every episode.');
+  expect(doc.querySelectorAll('.gate a').map(a => normalize(a.text))).toEqual(['Play the trailer · 0:30']);
 });
 
 test("the street's six places, in order, each with its sign, both titles, what it teaches and its length", () => {
@@ -59,7 +97,7 @@ test("the street's six places, in order, each with its sign, both titles, what i
 });
 
 test('the blocks come in the approved order, with the contact as the page footer', () => {
-  expect(doc.querySelectorAll('main > section').map(s => s.id)).toEqual(['top', 'episodes', 'process', 'results', 'skills', 'work']);
+  expect(doc.querySelectorAll('main > section').map(s => s.id)).toEqual(['top', 'growth', 'episodes', 'process', 'skills', 'work']);
   expect(doc.querySelectorAll('body > footer').map(f => f.id)).toEqual(['contact']);
 });
 
@@ -79,11 +117,12 @@ test('from draft to finished: what the slider shows, then his three notes and wh
   expect(['min', 'max', 'value', 'aria-label'].map(a => slider.getAttribute(a))).toEqual(['0', '100', '50', 'Drag to compare. Rough draft / Finished']);
 });
 
-test('the results: one number, what it counts, and where and when it was read', () => {
-  expect([text('#results h2'), ...texts('#results p')]).toEqual(['45.5K channel views', 'Pick a Blip, my animal comedy on YouTube Shorts',
-    'YouTube Studio, Nov 23 – Dec 20, 2026.']);
-  // His page's follower count and the other apps' numbers stay off the site.
-  expect(normalize(doc.text)).not.toMatch(/25\s?K|follower/i);
+test("Pick a Blip's channel views stand beside it: one number, what it counts, and where and when it was read", () => {
+  expect(doc.querySelectorAll('#work article').map(a => [normalize(a.querySelector('h3')!.text), ...a.querySelectorAll('.views > *').map(e => normalize(e.text))])).toEqual([
+    ['Pick a Blip', '45.5K', 'channel views', 'YouTube Studio, Nov 23 – Dec 20, 2026.'], ['Lamplight Pixels'], ['Claude Code videos']]);
+  // Kaya Pala's follower count and the other apps' numbers stay off the site; followers are named only for Sa Purok Namin.
+  expect(normalize(doc.text)).not.toMatch(/25\s?K/i);
+  expect(normalize(doc.text).match(/\S+ followers|\S*-followers/gi)).toEqual(['92 followers', 'non-followers', `${things[4].number} followers`]);
 });
 
 test("what he can do, in the resume's words, each linked to the part of the page that shows it", () => {
@@ -95,8 +134,8 @@ test("what he can do, in the resume's words, each linked to the part of the page
     ['Channels', 'YouTube publishing, social media management, thumbnails with AI image tools'],
     ['Roblox', 'Game design, playtesting, Luau with AI coding assistants'],
   ]);
-  expect(s.querySelectorAll('a').map(a => a.getAttribute('href'))).toEqual(['#episodes', '#process', '#results', '#games']);
-  expect(normalize(s.querySelectorAll('a')[2].text)).toBe('YouTube publishing');   // the results prove that part only
+  expect(s.querySelectorAll('a').map(a => a.getAttribute('href'))).toEqual(['#episodes', '#process', '#growth', '#games']);
+  expect(normalize(s.querySelectorAll('a')[2].text)).toBe('social media management');   // the growth proves that part only
   expect(normalize(s.querySelector('.english')!.text)).toBe('English: C1 (Advanced)');
 });
 
@@ -142,7 +181,7 @@ test('the player: one dialog whose video waits for a tap, and every clip link ca
 });
 
 test('the trailer and the six episodes open in the player with their English subtitles and what he did', () => {
-  const links = doc.querySelectorAll('a[data-subtitles]');
+  const links = doc.querySelectorAll('.street a[data-subtitles]');
   expect(links.map(a => [a.getAttribute('data-clip'), a.getAttribute('data-name')])).toEqual([
     ['trailer', 'Kaya Pala, starring Tito Baloy'], ...episodes.map(e => [e.slug, e.title])]);
   expect(episodes).toHaveLength(6);
@@ -157,13 +196,17 @@ test('the trailer and the six episodes open in the player with their English sub
   }
 });
 
-test("the opening's moving scene is silent, hidden from screen readers and waits for the script; its pause button too", () => {
-  const v = doc.querySelector('.opening video')!;
-  expect(['muted', 'loop', 'playsinline', 'autoplay', 'src', 'controls'].map(a => v.hasAttribute(a))).toEqual([true, true, true, false, false, false]);
-  expect([v.getAttribute('preload'), v.getAttribute('aria-hidden')]).toEqual(['none', 'true']);
-  for (const a of ['data-wide', 'data-phone']) expect(resolveDist(v.getAttribute(a)!), a).not.toBeNull();
-  const hold = doc.querySelector('.opening button[data-hold]')!;
-  expect([hold.hasAttribute('hidden'), hold.getAttribute('aria-label')]).toEqual([true, 'Pause the moving picture']);
+test("Mercy's episode opens in the player with its English subtitles, and says that its voices are AI voices and what he did", () => {
+  const a = doc.querySelector('.opening a.watch')!;
+  expect(['data-clip', 'data-name', 'data-credit', 'data-cue', 'data-astro-prefetch'].map(n => a.getAttribute(n))).toEqual(['mercy',
+    'Sa Purok Namin: Someone Comes Home to Mercy', 'In Tagalog with English subtitles. The voices are AI voices. I directed it and approved the final cut.', 'open', 'false']);
+  expect(['href', 'data-poster', 'data-subtitles'].map(n => a.getAttribute(n))).toEqual(['mp4', 'webp', 'en.vtt'].map(end => `/purok/mercy.${end}`));
+  for (const file of ['href', 'data-poster', 'data-subtitles'].map(n => a.getAttribute(n)!)) expect(resolveDist(file), file).not.toBeNull();
+});
+
+test('nothing on the page plays by itself: the one video is the player, which waits for a tap', () => {
+  expect(doc.querySelectorAll('video')).toHaveLength(1);
+  expect(doc.querySelectorAll('[data-hold], video[autoplay]')).toEqual([]);
 });
 
 test("the player's credit lines, as approved; the reel keeps its disclosure word for word", () => {
@@ -179,11 +222,11 @@ test("the player's credit lines, as approved; the reel keeps its disclosure word
 });
 
 test('the numbers show as words only: every picture on the page is a still, a game picture or his photo', () => {
-  for (const img of doc.querySelectorAll('img')) expect(img.getAttribute('src')).toMatch(/^\/(home|shorts|street|episodes|making|_astro)\//);
-  for (const source of doc.querySelectorAll('picture source')) expect(source.getAttribute('srcset')).toMatch(/^\/(street|_astro)\//);
+  for (const img of doc.querySelectorAll('img')) expect(img.getAttribute('src')).toMatch(/^\/(home|shorts|dawn|episodes|making|_astro)\//);
+  for (const source of doc.querySelectorAll('picture source')) expect(source.getAttribute('srcset')).toMatch(/^\/(dawn|_astro)\//);
 });
 
-test('the contact: his photo, the question, when he is free, the button with his email, three links, and Back to top', () => {
+test('the contact: his photo, the question, when he is free, the button with his email, four links, and Back to top', () => {
   const f = doc.querySelector('footer#contact')!;
   expect([normalize(f.querySelector('h2')!.text), normalize(f.querySelector('.when')!.text)])
     .toEqual(['Need someone to run an animated series?', 'Available part-time or full-time · Philippines (UTC+8)']);
@@ -191,7 +234,8 @@ test('the contact: his photo, the question, when he is free, the button with his
     .toEqual([['/home/photo.webp', 'Michael Romero, smiling, in a white shirt, a dark vest and a tie']]);
   expect(f.querySelectorAll('a').map(link)).toEqual([[`Write to me ${inputs.email}`, `mailto:${inputs.email}`],
     ['My OnlineJobs.ph profile', inputs.oljProfileUrl], ['Download my resume (PDF)', '/resume/Michael-Romero-Resume.pdf'],
-    ['Kaya Pala page', 'https://www.facebook.com/titobaloykayapala/'], ['Back to top ↑', '#top']]);
+    ['Sa Purok Namin page', 'https://www.facebook.com/sapuroknamin'], ['Kaya Pala page', 'https://www.facebook.com/titobaloykayapala/'],
+    ['Back to top ↑', '#top']]);
 });
 
 test("the level pages' top bar keeps his name, and leads to the home's Games section", () => {

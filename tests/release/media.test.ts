@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import sharp from 'sharp';
 import { bonus } from '../../src/content/bonus';
-import { episodes, opening } from '../../src/content/episodes';
-import { clips } from '../../src/content/home';
+import { episodes, mercy, show } from '../../src/content/episodes';
+import { clips, preview } from '../../src/content/home';
 import { inputs } from '../../src/content/inputs';
 import { projects, type Media } from '../../src/content/projects';
 import { videos as bonus2 } from '../../src/content/videos';
@@ -158,7 +158,7 @@ const clock = (t: string) => t.split(':').reduce((sum, part) => sum * 60 + Numbe
 
 test('each episode is a 720 × 1280 faststart H.264 MP4 with sound, 15,000,000 B or less, as long as its label says', () => {
   expect(episodes).toHaveLength(6);
-  for (const e of [...episodes, { slug: 'trailer', seconds: opening.trailerSeconds }]) {
+  for (const e of [...episodes, { slug: 'trailer', seconds: show.trailerSeconds }]) {
     const f = `public/episodes/${e.slug}.mp4`, p = ffprobe(f), atoms = topLevelAtoms(f);
     expect(statSync(f).size, f).toBeLessThanOrEqual(15_000_000);
     expect([p.width, p.height, p.vcodec, p.acodec], f).toEqual([720, 1280, 'h264', 'aac']);
@@ -169,17 +169,28 @@ test('each episode is a 720 × 1280 faststart H.264 MP4 with sound, 15,000,000 B
 });
 
 test('each episode has English subtitles: in order, inside the video, never two at once, and low in the picture', () => {
-  for (const slug of [...episodes.map(e => e.slug), 'trailer']) {
-    const f = `public/episodes/${slug}.en.vtt`, cues = cuesOf(f), { duration } = ffprobe(`public/episodes/${slug}.mp4`);
+  for (const video of [...episodes.map(e => `episodes/${e.slug}`), 'episodes/trailer', `purok/${mercy.slug}`]) {
+    const f = `public/${video}.en.vtt`, cues = cuesOf(f), { duration } = ffprobe(`public/${video}.mp4`);
     expect(readFileSync(f, 'utf8').startsWith('WEBVTT'), f).toBe(true);
     expect(cues.length, f).toBeGreaterThan(5);
     cues.forEach((c, i) => {
       expect(c.from, `${f}: ${c.words}`).toBeGreaterThanOrEqual(i ? cues[i - 1].to : 0);
       expect(c.to, `${f}: ${c.words}`).toBeGreaterThan(c.from);
       expect(c.settings, `${f}: ${c.words}`).toContain('line:80%');   // clear of the Tagalog captions in the picture
+      expect(c.words.replace(/\s+/g, ' ').length / (c.to - c.from), `${f}: time to read ${c.words}`).toBeLessThanOrEqual(24);   // letters a second
+      for (const line of c.words.split('\n')) expect(line.length, `${f}: ${line}`).toBeLessThanOrEqual(34);
     });
     expect(cues.at(-1)!.to, f).toBeLessThanOrEqual(duration + 0.05);
   }
+});
+
+test("Mercy's subtitles also translate the message on Aling Puring's phone, both times the film shows it", () => {
+  const message = cuesOf(`public/purok/${mercy.slug}.en.vtt`).filter(c => /to your wife/.test(c.words));
+  expect(message.map(c => c.words.replace('\n', ' '))).toEqual(Array(2).fill('"Tonyo, a man comes home to your wife."'));
+  [[45.46, 48.04], [104.46, 107.04]].forEach(([from, to], i) => {   // while the phone is in the picture
+    expect(message[i].from).toBeGreaterThanOrEqual(from);
+    expect(message[i].to).toBeLessThanOrEqual(to);
+  });
 });
 
 test('the episode posters, the slider pair and his photo have their sizes', async () => {
@@ -196,24 +207,15 @@ test('the episode posters, the slider pair and his photo have their sizes', asyn
   expect(statSync('public/home/photo.webp').size).toBeLessThanOrEqual(60_000);
 });
 
-test("the opening's moving scene is a small silent faststart H.264 MP4", () => {
-  for (const f of new Set(Object.values(opening.scene).map(u => `public${u}`))) {
-    const p = ffprobe(f), atoms = topLevelAtoms(f);
-    expect(statSync(f).size, f).toBeLessThanOrEqual(2_500_000);
-    expect([p.vcodec, p.acodec], f).toEqual(['h264', null]);
-    expect(atoms.indexOf('moov'), f).toBeLessThan(atoms.indexOf('mdat'));
-  }
-});
-
-test("each of the opening's stills is its scene's own first frame, so nothing jumps when it starts to move", async () => {
-  for (const [still, scene] of [['opening.webp', opening.scene.wide], ['opening-phone.webp', opening.scene.phone]]) {
-    const { width, height } = ffprobe(`public${scene}`);
-    expect(await dims(`public/street/${still}`), still).toEqual([width, height]);
-    const frame = execFileSync('ffmpeg', ['-v', 'error', '-i', `public${scene}`, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 1 << 26 });
-    const grey = (input: string | Buffer) => sharp(input).resize(160).greyscale().raw().toBuffer();
-    const [a, b] = await Promise.all([grey(`public/street/${still}`), grey(frame)]);
-    expect(a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length, still).toBeLessThan(5);   // of 255: 3.2 and 3.6 as made; 10 or more half a second in
-  }
+test("Mercy's episode is a 720 × 1280 faststart H.264 MP4 with sound, 40,000,000 B or less, as long as its label says, and its poster fits it", async () => {
+  const f = `public/purok/${mercy.slug}.mp4`, p = ffprobe(f), atoms = topLevelAtoms(f), poster = `public/purok/${mercy.slug}.webp`;
+  expect(statSync(f).size).toBeLessThanOrEqual(40_000_000);   // GitHub refuses a file of 100 MB, and warns from 50
+  expect([p.width, p.height, p.vcodec, p.acodec]).toEqual([720, 1280, 'h264', 'aac']);
+  expect(Math.round(p.duration)).toBe(mercy.seconds);
+  expect(atoms.indexOf('moov')).toBeGreaterThanOrEqual(0);
+  expect(atoms.indexOf('moov')).toBeLessThan(atoms.indexOf('mdat'));
+  expect([(await sharp(poster).metadata()).format, ...(await dims(poster))]).toEqual(['webp', 720, 1280]);
+  expect(statSync(poster).size).toBeLessThanOrEqual(60_000);
 });
 
 test('the second strip: four frames side by side, at most 1600 px wide, and its alt texts say what they show', async () => {
@@ -223,7 +225,15 @@ test('the second strip: four frames side by side, at most 1600 px wide, and its 
   for (const alt of [bonus2.stripAlt, bonus2.ogImageAlt]) expect(alt.split(' ').length, alt).toBeGreaterThanOrEqual(5);
 });
 
-test("the home's link preview: 1200 × 630, 300,000 B or less, dark behind the name; the one before it stays served", async () => {
+test("the home's link preview: 1200 × 630, 300,000 B or less, in daylight", async () => {
+  const f = `public${preview.ogImage}`;
+  expect(await dims(f), f).toEqual([1200, 630]);
+  expect(statSync(f).size, f).toBeLessThanOrEqual(300_000);
+  const sky = await sharp(await sharp(f).extract({ left: 1160, top: 0, width: 40, height: 40 }).png().toBuffer()).greyscale().stats();
+  expect(sky.channels[0].mean, f).toBeGreaterThan(120);
+});
+
+test("the home's two previews before it stay served, because links shared then still show them: 1200 × 630, dark behind the name", async () => {
   for (const f of ['public/og/kaya-pala-street.jpg', 'public/og/michael-romero-video-producer.jpg']) {
     expect(await dims(f), f).toEqual([1200, 630]);
     expect(statSync(f).size, f).toBeLessThanOrEqual(300_000);
@@ -323,7 +333,7 @@ test('nothing a commit would take carries metadata about where or how it was mad
   expect(videos).toContain('public/reel/reel-720p.mp4');
   expect(videos).toContain('public/shorts/the-pool.mp4');
   expect(videos).toContain('public/shorts/stage-street.mp4');
-  expect(videos).toEqual(expect.arrayContaining(['public/street/opening.mp4', 'public/street/opening-phone.mp4', 'public/episodes/trailer.mp4', 'public/episodes/beach.mp4']));
+  expect(videos).toEqual(expect.arrayContaining(['public/purok/mercy.mp4', 'public/episodes/trailer.mp4', 'public/episodes/beach.mp4']));
   expect(images).toEqual(expect.arrayContaining(['public/home/photo.webp', 'public/episodes/beach.webp', 'public/making/final.webp']));
   for (const f of videos) {
     const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format_tags:stream_tags', '-of', 'json', f],

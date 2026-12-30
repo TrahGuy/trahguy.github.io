@@ -1,5 +1,6 @@
 import type { HTMLElement } from 'node-html-parser';
 import { bonus } from '../../src/content/bonus';
+import { headline } from '../../src/content/growth';
 import { videos } from '../../src/content/videos';
 import sharp from 'sharp';
 import { loadPage, resolveDist, SITE } from './helpers';
@@ -10,8 +11,9 @@ const pages = [
     title: 'Michael Romero · AI Animation Producer',
     ogTitle: 'AI Animation Producer',
     description: 'AI animation producer in the Philippines. I direct animated series with the same characters in every episode, from the first idea to the final cut.',
-    ogImage: '/og/kaya-pala-street.jpg',
-    ogImageAlt: 'Michael Romero, AI Animation Producer, beside Tito Baloy, who boasts with one finger up at a store at night while Isko looks at him sideways',
+    // The number is in the picture's name: when the growth moves on, this fails until scripts/og.mjs has drawn it again.
+    ogImage: `/og/mercys-door-${headline.toLowerCase()}.jpg`,
+    ogImageAlt: `${headline} views on one episode, in cloth letters on a washing line, beside Mercy, who stands in the lit doorway of her small house at dawn`,
   },
   // The level pages: each preview shows its project's first still, and says what it shows in that still's words.
   {
