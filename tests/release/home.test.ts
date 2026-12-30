@@ -25,12 +25,13 @@ test("the opening: his name as the page's one h1, his title and the sentence he 
   expect(text('.opening .says')).toBe('I direct, AI builds, and millions watch.');
 });
 
-test('the big number, always on one episode: what it counts, how fast it came and from how many followers', () => {
+test('the big number, always on one episode of a named show: what it counts, how fast it came and from how many followers', () => {
   const p = doc.querySelector('.opening .number')!;
   expect(normalize(p.querySelector('.visually-hidden')!.text)).toBe(headline);   // real words, for a screen reader and a search
   expect(p.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
   expect(p.querySelectorAll('.letter')).toHaveLength(headline.length);
-  expect(text('.opening .counts')).toBe('views on one episode');
+  expect(text('.opening .counts')).toBe('views on one episode of Sa Purok Namin');
+  expect(doc.querySelectorAll('.opening .counts a').map(a => [normalize(a.text), a.attributes])).toEqual([['Sa Purok Namin', { href: 'https://www.facebook.com/sapuroknamin' }]]);   // a plain link, like the contact's
   expect(text('.opening .proof')).toBe(`in ${time}, with no ads, on a page that had 92 followers`);
 });
 

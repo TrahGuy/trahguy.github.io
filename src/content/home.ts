@@ -3,6 +3,7 @@
 // shows, as approved on 22 Dec 2026: names and lengths come from the content files that already hold them.
 import { bonus } from './bonus';
 import { copy } from './copy';
+import { purok } from './episodes';
 import { headline, picture } from './growth';
 import { videos } from './videos';
 
@@ -41,7 +42,7 @@ export const contact = {
   profile: 'My OnlineJobs.ph profile',
   resume: 'Download my resume (PDF)',
   pages: [
-    { label: 'Sa Purok Namin page', href: 'https://www.facebook.com/sapuroknamin' },
+    { label: 'Sa Purok Namin page', href: purok.page },
     { label: 'Kaya Pala page', href: 'https://www.facebook.com/titobaloykayapala/' },
   ],
   photo: { src: '/home/photo.webp', alt: 'Michael Romero, smiling, in a white shirt, a dark vest and a tie' },

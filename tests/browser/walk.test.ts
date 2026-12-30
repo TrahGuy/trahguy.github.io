@@ -38,6 +38,38 @@ test('the first screen holds the number, what it counts and both buttons, and le
   }
 });
 
+test('the first screen names the show, and a tap on the name goes to its page and leaves the episode alone', async () => {
+  for (const [width, height] of SIZES) {
+    const { page, requests, close } = await open('/', { width, height, reducedMotion: true });
+    try {
+      const { lines, underlined, gap } = await page.evaluate(() => {
+        const strip = document.querySelector('.opening .counts')!, texts = document.createTreeWalker(strip, NodeFilter.SHOW_TEXT);
+        const lines: string[] = [];
+        let end = Infinity;
+        while (texts.nextNode()) for (const w of texts.currentNode.textContent!.matchAll(/\S+/g)) {
+          const r = document.createRange();
+          r.setStart(texts.currentNode, w.index);
+          r.setEnd(texts.currentNode, w.index + w[0].length);
+          const { left, right } = r.getBoundingClientRect();
+          if (left < end) lines.push(w[0]); else lines[lines.length - 1] += ` ${w[0]}`;   // a word further left than the last one ends begins a line
+          end = right;
+        }
+        return { lines, underlined: [...strip.querySelectorAll('a')].map(a => getComputedStyle(a).textDecorationLine),
+          gap: document.querySelector('.scene .mercy')!.getBoundingClientRect().left - strip.getBoundingClientRect().right };
+      });
+      expect([lines, underlined], `at ${width} px`).toEqual([width < 640 ? ['views on one episode', 'of Sa Purok Namin'] : ['views on one episode of Sa Purok Namin'], ['underline']]);
+      if (width >= 640) expect(gap, 'the strip ends before Mercy').toBeGreaterThan(0);
+      await page.evaluate(() => addEventListener('click', e => { document.title = `left alone: ${!e.defaultPrevented}`; e.preventDefault(); }));   // the test stays here
+      await page.click('.opening .counts a');
+      await new Promise(r => setTimeout(r, 300));
+      expect(await page.evaluate(() => [document.title, document.querySelectorAll('dialog[open]').length])).toEqual(['left alone: true', 0]);
+      expect(requests.filter(u => /\.(mp4|vtt)$/.test(u))).toEqual([]);
+    } finally {
+      await close();
+    }
+  }
+});
+
 test('leaves frame the opening on a laptop and part as the page scrolls; a phone, whose picture has none, never loads them', async () => {
   for (const [width, height] of SIZES) {
     const { page, close } = await open('/', { width, height });

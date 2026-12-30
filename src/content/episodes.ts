@@ -25,6 +25,9 @@ export const opening = {
   mercy: 'Mercy, in a blue flowered dress with a measuring tape around her neck, stands in the doorway and looks up at you',
 } as const;
 
+// The show the number belongs to. The first screen names it and links its page, and so does the contact (home.ts).
+export const purok = { name: 'Sa Purok Namin', page: 'https://www.facebook.com/sapuroknamin' } as const;
+
 // The first episode of Sa Purok Namin. Its files: public/purok/mercy.mp4, mercy.en.vtt (English subtitles) and mercy.webp
 // (poster).
 export const mercy = {

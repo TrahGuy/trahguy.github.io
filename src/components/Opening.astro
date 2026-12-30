@@ -6,7 +6,7 @@
 import ClothNumber from './ClothNumber.astro';
 import MuteButton from './MuteButton.astro';
 import { lengthLabel } from '../content/clip';
-import { mercy, opening } from '../content/episodes';
+import { mercy, opening, purok } from '../content/episodes';
 import { headline } from '../content/growth';
 import { inputs } from '../content/inputs';
 ---
@@ -29,7 +29,7 @@ import { inputs } from '../content/inputs';
     <div class="nametag strip"><h1 id="headline">Michael Romero</h1> <p class="role">{opening.role}</p></div>
     <p class="says strip dark">{opening.line}</p>
     <p class="number"><span class="visually-hidden">{headline}</span><ClothNumber text={headline} /></p>
-    <p class="counts strip">{opening.counts}</p>
+    <p class="counts strip">{opening.counts} <span>of <a href={purok.page}>{purok.name}</a></span></p>
     <p class="proof strip dark">{opening.proof}</p>
     <div class="go">
       <a class="watch" href={`/purok/${mercy.slug}.mp4`} data-clip={mercy.slug} data-name={mercy.name} data-credit={mercy.credit}

@@ -75,8 +75,8 @@ test("the site links out to exactly five places: his email, his profile, the You
     'https://www.youtube.com/@lamplightpixels', PUROK, KAYA_PALA].sort());
 });
 
-test("Facebook appears only on the home: where the growth numbers come from, and the links to his two shows' pages, by their addresses", () => {
+test("Facebook appears only on the home: the show named on the first screen, where the growth numbers come from, and the links to his two shows' pages, by their addresses", () => {
   // The older link went to a page that was renamed and is a different show now (removed 24 Dec 2026).
-  for (const f of distHtmlFiles()) expect([f, read(f).match(/[^"\s>]*facebook[^"\s<]*/gi) ?? []]).toEqual([f, f === 'dist/index.html' ? ['Facebook', PUROK, KAYA_PALA] : []]);
+  for (const f of distHtmlFiles()) expect([f, read(f).match(/[^"\s>]*facebook[^"\s<]*/gi) ?? []]).toEqual([f, f === 'dist/index.html' ? [PUROK, 'Facebook', PUROK, KAYA_PALA] : []]);
   expect(read('dist/index.html')).toContain(source);   // "Facebook Insights" and its dates
 });

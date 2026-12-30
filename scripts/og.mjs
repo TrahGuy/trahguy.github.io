@@ -41,7 +41,7 @@ const corners = svg(PICTURE.width, PICTURE.height,
   `<rect width="${PICTURE.width}" height="${PICTURE.height}" rx="${RADIUS - BORDER}"/>`);
 
 // The home's preview: the number and Mercy's door, as the page itself shows them, so the two can't differ. What a picture
-// can't use is left out (the menu, the buttons, half of the last line), and the words are larger, because a chat shows it small.
+// can't use is left out (the menu, the buttons, the show's name, half of the last line), and the words are larger, because a chat shows it small.
 const preview = await startPreview(4323);
 const chrome = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || Launcher.getInstallations()[0], headless: true });
 try {
@@ -52,7 +52,7 @@ try {
   const shown = await page.$eval('.opening .number', e => e.textContent.trim());
   if (shown !== headline) throw new Error(`og: the built page still shows ${shown}, not ${headline}; run npm run build first`);
   await page.$eval('.opening .proof', e => { e.textContent = e.textContent.split(', on ')[0]; });
-  await page.addStyleTag({ content: `.bar,.says,.go{display:none!important} .opening{--u:.8px} .opening h1{font-size:39px} .role{font-size:17px}
+  await page.addStyleTag({ content: `.bar,.says,.go,.counts span{display:none!important} .opening{--u:.8px} .opening h1{font-size:39px} .role{font-size:17px}
     .number{margin-top:34px} .counts{margin-top:20px;font-size:45px} .proof{font-size:32px}` });
   await sharp(await page.screenshot({ type: 'png' })).toColourspace('srgb')
     .jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toFile(`public${picture}`);
